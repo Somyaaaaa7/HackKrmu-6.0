@@ -13,8 +13,12 @@ npm install
 # 2. Start the development server
 npm start
 
-# 3. Build for production
+# 3. Preview live on your phone (same Wi-Fi)
+npm start -- --host
+
+# 4. Build & test production bundle locally
 npm run build
+npm run preview
 ```
 
 ---
@@ -65,7 +69,7 @@ src/assets/
 │   └── 7.jpg             # Co-Convenor (Rahul Bachhuwan)
 └── venue/
     ├── 1.webp            # Final aerial K.R. Mangalam University campus photo
-    └── footage/          # Earth Studio zoom keyframes (frame_000..frame_240.jpg)
+    └── footage/          # 60 optimized Earth Studio zoom keyframes (frame_000..frame_059.jpg)
 ```
 
 ---
@@ -85,3 +89,18 @@ export const WARNING_HOURS = 24;
 - **<= 24h left**: Amber warning glow & badge.
 - **>= `END_DATE`**: Displays `Hackathon Ended — See You Next Year`.
 - **>= `PS_REVEAL_DATE`**: Unlocks the PS Reveal asteroid (`VIEW PS` PDF + `SELECT PS` Google Form).
+
+---
+
+## 2. Mobile Experience & Landscape Mode
+
+- The site is calibrated for **landscape** viewing on phones as well as laptops, desktops, and large screens.
+- If a visitor opens the site on a phone in portrait mode, a **Rotate to Landscape** overlay appears and automatically clears once they turn the phone sideways.
+- Keep any new images placed in `src/assets/gallery/` or `src/assets/sponsors/` compressed under **200 KB** (`WebP`, `PNG`, or optimized `JPG`) for smooth loading on mobile networks.
+
+---
+
+## 3. Deploying to Vercel & Testing Slow Networks
+
+- [vercel.json](vercel.json) is included with SPA rewrites and immutable CDN cache headers (`max-age=31536000, immutable`) for Vite-hashed `/assets/*` bundles.
+- Before deploying major asset updates, run `npm run build` followed by `npm run preview` and inspect in Chrome DevTools (`F12` → **Network** → **Slow 4G** / **Fast 4G**).
