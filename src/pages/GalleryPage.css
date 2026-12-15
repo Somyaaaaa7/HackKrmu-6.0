@@ -1,0 +1,113 @@
+.gallery-page {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform-origin: center center;
+}
+
+.gl-head {
+  position: fixed;
+  top: 20px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.gl-head.hide {
+  opacity: 0;
+  transform: translateY(-14px);
+}
+
+.gl-hint {
+  position: fixed;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0 16px;
+  text-align: center;
+  font-family: "Silkscreen", "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: rgba(255, 255, 255, 0.54);
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 0.4s ease;
+}
+
+.gl-hint.hide {
+  opacity: 0;
+}
+
+.gl-panel {
+  position: fixed;
+  left: clamp(16px, 3vw, 36px);
+  bottom: clamp(18px, 4vh, 36px);
+  padding: 10px 12px;
+  background: rgba(9, 9, 12, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+  color: #f4f4f6;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  z-index: 5;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.gl-panel.on {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.gl-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gl-row button {
+  font-family: "Silkscreen", "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: #e8e8ee;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.gl-row button:hover {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .gl-head {
+    top: max(48px, env(safe-area-inset-top));
+  }
+
+  .gl-hint {
+    bottom: max(16px, env(safe-area-inset-bottom));
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    padding: 0 34px;
+  }
+
+  .gl-panel {
+    left: 14px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    padding: 8px 10px;
+  }
+}

@@ -1,0 +1,334 @@
+.wt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(4, 4, 6, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: wt-fade 0.35s ease both;
+}
+
+@keyframes wt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.wt-prompt {
+  position: relative;
+  width: min(460px, 100%);
+  padding: 28px 28px 24px;
+  background: rgba(9, 9, 12, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9);
+  color: #f4f4f6;
+  text-align: center;
+  animation: wt-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes wt-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.wt-title {
+  margin: 0 0 10px;
+  font-family: "Silkscreen", "JetBrains Mono", monospace;
+  font-size: clamp(18px, 2.2vw, 22px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+.wt-desc {
+  margin: 0 0 22px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #b4b4c0;
+}
+
+.wt-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wt-btn {
+  width: 100%;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 12px 16px;
+  color: #a8a8b4;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.wt-btn.is-primary {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+  font-weight: 600;
+  padding: 13px 18px;
+}
+
+.wt-btn.is-primary:hover {
+  background: #e4e4ea;
+  border-color: #e4e4ea;
+}
+
+.wt-btn:not(.is-primary):hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.wt-reopen {
+  position: fixed;
+  left: 24px;
+  bottom: 22px;
+  z-index: 40;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+  background: rgba(10, 10, 13, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 8px 14px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.wt-reopen:hover {
+  color: #000000;
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.wt-bar {
+  position: fixed;
+  left: max(18px, env(safe-area-inset-left));
+  top: max(16px, env(safe-area-inset-top));
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: min(380px, calc(100vw - 68px));
+  padding: 6px 10px;
+  background: rgba(9, 9, 12, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f4f4f6;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+@media (max-width: 640px) {
+  .wt-bar {
+    left: 10px;
+    top: max(8px, env(safe-area-inset-top));
+    max-width: calc(100vw - 44px);
+    padding: 5px 8px;
+    gap: 5px;
+  }
+
+  .wt-status {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .wt-ctl,
+  .wt-stop,
+  .wt-next-btn {
+    font-size: 9.5px;
+    padding: 4px 8px;
+  }
+
+  .wt-reopen {
+    left: 12px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    font-size: 10px;
+    padding: 7px 11px;
+  }
+}
+
+.wt-bar.is-interactive {
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 12px 36px rgba(255, 255, 255, 0.12), 0 12px 32px rgba(0, 0, 0, 0.75);
+}
+
+.wt-next-btn {
+  font-family: "Silkscreen", "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  cursor: pointer;
+  color: #000000;
+  background: #ffffff;
+  border: 1px solid #ffffff;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.wt-next-btn:hover {
+  transform: translateY(-1px);
+  background: #e4e4ea;
+}
+
+.wt-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+  animation: wt-pulse 1.2s ease-in-out infinite;
+}
+
+.wt-dot.is-paused {
+  animation: none;
+  opacity: 0.4;
+}
+
+@keyframes wt-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.wt-status {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: #e4e4e7;
+  margin-right: 2px;
+}
+
+.wt-bar-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wt-ctl,
+.wt-stop {
+  font-family: "Silkscreen", "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.wt-ctl {
+  color: #f4f4f6;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.wt-ctl:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+}
+
+.wt-ctl:not(:disabled):hover {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+}
+
+.wt-stop {
+  color: #000000;
+  background: #ffffff;
+  border: 1px solid #ffffff;
+}
+
+.wt-stop:hover {
+  background: transparent;
+  color: #ffffff;
+}
+
+.wt-confirm {
+  position: relative;
+  width: min(410px, 100%);
+  padding: 24px 24px 20px;
+  background: rgba(9, 9, 12, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.92);
+  color: #f4f4f6;
+  text-align: center;
+  animation: wt-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wt-confirm-title {
+  margin: 0 0 8px;
+  font-family: "Silkscreen", "JetBrains Mono", monospace;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+.wt-confirm-desc {
+  margin: 0 0 18px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #b4b4c0;
+}
+
+.wt-confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .wt-prompt {
+    padding: 22px 18px 18px;
+  }
+
+  .wt-reopen {
+    left: 16px;
+    bottom: 16px;
+    font-size: 10px;
+  }
+
+  .wt-bar {
+    left: 12px;
+    top: 12px;
+    padding: 7px 9px;
+    gap: 8px;
+  }
+
+  .wt-ctl,
+  .wt-stop {
+    padding: 4px 8px;
+    font-size: 9.5px;
+  }
+}

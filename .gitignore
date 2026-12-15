@@ -1,0 +1,21 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Raw unoptimized Earth Studio source folder (optimized frames are in src/assets/venue/footage/)
+KRMU/
+
+# Root scratch / duplicate source files (active assets live in src/assets/)
+changes.txt
+favicon.ico
+SPONSORSHIP BROCHURE HACK KRMU 6.0 2.pdf
+
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+*.log

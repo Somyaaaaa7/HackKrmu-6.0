@@ -1,0 +1,112 @@
+.ic-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: #040405;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.ic-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+.ic-overlay.is-exiting {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.ic-center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.ic-matrix-svg {
+  width: clamp(180px, 34vw, 340px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.25));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+}
+
+.ic-center.is-locked .ic-matrix-svg {
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 34px rgba(255, 255, 255, 0.52));
+}
+
+.ic-dot {
+  fill: rgba(255, 255, 255, 0.07);
+}
+
+.ic-dot.is-lit {
+  fill: #ffffff;
+}
+
+.ic-label {
+  margin: 4px 0 0;
+  font-family: "Silkscreen", "JetBrains Mono", monospace;
+  font-size: clamp(13px, 1.5vw, 18px);
+  letter-spacing: 0.34em;
+  color: #f4f4f6;
+  opacity: 0.35;
+  transform: translateY(4px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.ic-label.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ic-sub {
+  margin: 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: rgba(255, 255, 255, 0.5);
+  opacity: 0;
+  transition: opacity 0.45s ease 0.1s;
+}
+
+.ic-sub.is-visible {
+  opacity: 1;
+}
+
+.ic-skip {
+  position: fixed;
+  right: 24px;
+  bottom: 22px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.48);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.ic-skip:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.55);
+}

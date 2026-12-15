@@ -1,0 +1,155 @@
+.rocket-rail {
+  position: fixed;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: min(68vh, 540px);
+  width: 32px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.rocket-track {
+  position: relative;
+  width: 1px;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.rocket-trace {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.rocket-wp {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, 50%);
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wp-reticle {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+.wp-dot {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.45);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.wp-dot.tl { top: 0; left: 0; }
+.wp-dot.tr { top: 0; right: 0; }
+.wp-dot.bl { bottom: 0; left: 0; }
+.wp-dot.br { bottom: 0; right: 0; }
+
+.wp-dot.center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.rocket-wp.is-passed .wp-dot,
+.rocket-wp:hover .wp-dot {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.rocket-wp.is-active .wp-dot.center {
+  width: 4px;
+  height: 4px;
+  background: #ffffff;
+}
+
+.wp-label {
+  position: absolute;
+  right: 26px;
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  padding: 3px 9px;
+  background: rgba(6, 6, 8, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.rocket-wp:hover .wp-label,
+.rocket-wp.is-active .wp-label {
+  opacity: 0.92;
+  transform: translateY(-50%) translateX(0);
+}
+
+.rocket-ship {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, 50%);
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.28));
+}
+
+.rocket-flame {
+  animation: rocketFlicker 0.28s steps(2) infinite;
+}
+
+.rocket-ship.is-thrusting .rocket-flame {
+  animation: rocketFlicker 0.12s steps(2) infinite;
+  filter: drop-shadow(0 4px 8px rgba(255, 255, 255, 0.7));
+}
+
+.rocket-puffs {
+  animation: puffDrift 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes rocketFlicker {
+  0% { opacity: 0.45; }
+  100% { opacity: 1; }
+}
+
+@keyframes puffDrift {
+  from {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0.85;
+    transform: translateY(1px);
+  }
+}
+
+@media (max-width: 768px) {
+  .rocket-rail {
+    right: max(6px, env(safe-area-inset-right));
+    width: 24px;
+    height: 44dvh;
+  }
+
+  .wp-label {
+    display: none;
+  }
+}

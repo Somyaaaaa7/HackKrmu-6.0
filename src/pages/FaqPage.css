@@ -1,0 +1,191 @@
+.faq-page {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform-origin: center center;
+}
+
+.faq-header {
+  position: fixed;
+  top: 22px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  pointer-events: none;
+  z-index: 4;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.faq-hint {
+  margin: 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: rgba(255, 255, 255, 0.56);
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.faq-panel {
+  position: fixed;
+  left: 28px;
+  bottom: 84px;
+  width: min(440px, calc(100vw - 92px));
+  padding: 18px 20px;
+  background: rgba(7, 7, 10, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(12px);
+  color: #f2f2f4;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.faq-panel.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.faq-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.faq-k {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.faq-panel-arrows {
+  display: flex;
+  gap: 6px;
+}
+
+.faq-panel-arrows button {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1;
+  width: 26px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #e4e4e7;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.faq-panel-arrows button:hover {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+}
+
+.faq-q {
+  margin: 0 0 10px;
+  font-family: "Orbitron", "Space Grotesk", sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+.faq-a {
+  margin: 0;
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: rgba(242, 242, 244, 0.82);
+}
+
+.faq-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: calc(100vw - 80px);
+  pointer-events: auto;
+  z-index: 5;
+}
+
+.faq-nav button {
+  font-family: "Silkscreen", "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #d9d9de;
+  background: rgba(6, 6, 8, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 7px 10px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.faq-nav button:hover,
+.faq-nav button:focus-visible,
+.faq-nav button.on {
+  border-color: #ffffff;
+  outline: none;
+  color: #000000;
+  background: #ffffff;
+}
+
+@media (max-width: 720px) {
+  .faq-header {
+    top: max(48px, env(safe-area-inset-top));
+    gap: 10px;
+  }
+
+  .faq-hint {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+  }
+
+  .faq-panel {
+    left: 14px;
+    right: 36px;
+    width: auto;
+    bottom: max(84px, calc(env(safe-area-inset-bottom) + 68px));
+    padding: 13px 15px;
+  }
+
+  .faq-q {
+    font-size: 14px;
+  }
+
+  .faq-a {
+    font-size: 12.5px;
+  }
+
+  .faq-nav {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-width: calc(100vw - 44px);
+    gap: 5px;
+  }
+
+  .faq-nav button {
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+}

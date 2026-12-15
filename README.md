@@ -1,0 +1,87 @@
+# HACK KRMU 6.0
+
+Official website for **HACK KRMU 6.0** built with **React**, **Vite**, and **React Three Fiber**.
+
+---
+
+## Quick Start
+
+```bash
+# 1. Install dependencies (first time only)
+npm install
+
+# 2. Start the development server
+npm start
+
+# 3. Build for production
+npm run build
+```
+
+---
+
+## Where to Change Dates, Links, PDFs & Images
+
+Everything editable is controlled from **one file**: `src/config.js` and numbered asset folders under `src/assets/` (no `public/` folder needed).
+
+| What you want to change | File / Folder | Details |
+| :--- | :--- | :--- |
+| **Event Start & End Timers** | `src/config.js` | `START_DATE`, `END_DATE`, `WARNING_HOURS` |
+| **Problem Statements Reveal Timer** | `src/config.js` | `PS_REVEAL_DATE` |
+| **Google Form & Instagram Links** | `src/config.js` | `REGISTER_GOOGLE_FORM_URL`, `SELECT_PS_GOOGLE_FORM_URL`, `INSTAGRAM_URL` |
+| **Problem Statements PDF** | `src/assets/pdfs/ps.pdf` | Replace `ps.pdf` directly (wired via `PS_PDF_URL`) |
+| **Become a Sponsor Brochure PDF** | `src/assets/pdfs/sponsor.pdf` | Replace `sponsor.pdf` directly (wired via `SPONSOR_PDF_URL`) |
+| **About Us Text, Stats & Photo** | `src/config.js` + `src/assets/about/1.jpg` | `ABOUT_INFO` + replace `1.jpg` |
+| **Sponsor Logos & Tiers** | `src/assets/sponsors/` + `src/config.js` | Drop `1.png`, `2.png`... or edit `SPONSORS_LIST` |
+| **Hackathon Themes (6 Tracks)** | `src/config.js` | `THEMES_LIST` |
+| **Timeline Schedule (Day 1–3)** | `src/config.js` | `TIMELINE_DAYS` |
+| **Gallery Photos & Captions** | `src/assets/gallery/` + `src/config.js` | Drop `1.jpg`, `2.jpg`... or edit `GALLERY_IMAGES` |
+| **Prize Pool & Top 3 Prizes** | `src/config.js` | `PRIZE_POOL`, `PRIZES`, `TRACK_PRIZES_INFO` |
+| **Team Photos & Social Links** | `src/assets/team/` + `src/config.js` | Replace `1.jpg`..`7.jpg` and edit `CONVENORS` / `CO_CONVENORS` / `TEAM` |
+| **FAQs** | `src/config.js` | `FAQS_LIST` |
+| **Venue Campus Photo & Maps Link** | `src/assets/venue/1.webp` + `src/config.js` | `VENUE_INFO` + replace `1.webp` |
+
+---
+
+## Asset Folder Structure (`src/assets/`)
+
+All user-replaceable photos and PDFs use simple numbered filenames:
+
+```text
+src/assets/
+├── pdfs/
+│   ├── ps.pdf            # Official Problem Statements PDF ("VIEW PS")
+│   └── sponsor.pdf       # Sponsorship Brochure PDF ("Become a Sponsor")
+├── about/
+│   └── 1.jpg             # About Us photo
+├── gallery/              # Drop 1.jpg, 2.jpg, 3.jpg ... (auto-loaded by number)
+├── sponsors/             # Drop 1.png, 2.png, 3.png ... (auto-loaded by number)
+├── team/
+│   ├── 1.jpg             # Convenor 1 (Prof.(Dr.) Shweta Bansal)
+│   ├── 2.jpg             # Convenor 2 (Dr. Amar Saraswat)
+│   ├── 3.jpg             # Operations Lead (Krish Agarwal)
+│   ├── 4.jpg             # Technical Lead (Somya Sharma)
+│   ├── 5.jpg             # Event Lead (Anuj Narain)
+│   ├── 6.jpg             # Event Lead (U. Nijaagna)
+│   └── 7.jpg             # Co-Convenor (Rahul Bachhuwan)
+└── venue/
+    ├── 1.webp            # Final aerial K.R. Mangalam University campus photo
+    └── footage/          # Earth Studio zoom keyframes (frame_000..frame_240.jpg)
+```
+
+---
+
+## 1. How to Change Event Dates & Timers (`src/config.js`)
+
+Edit `START_DATE`, `END_DATE`, and `PS_REVEAL_DATE` in `src/config.js` using IST (`+05:30`):
+
+```js
+export const START_DATE = new Date("2027-02-25T09:00:00+05:30");
+export const END_DATE = new Date("2027-02-27T12:00:00+05:30");
+export const PS_REVEAL_DATE = new Date("2027-02-25T11:45:00+05:30");
+export const WARNING_HOURS = 24;
+```
+
+- **> 24h left**: Clean monochrome `DAYS : HRS : MIN : SEC` countdown.
+- **<= 24h left**: Amber warning glow & badge.
+- **>= `END_DATE`**: Displays `Hackathon Ended — See You Next Year`.
+- **>= `PS_REVEAL_DATE`**: Unlocks the PS Reveal asteroid (`VIEW PS` PDF + `SELECT PS` Google Form).
