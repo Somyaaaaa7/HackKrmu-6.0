@@ -240,7 +240,7 @@ function TeamStageInner({ deltaRef, initialFromNext, spaceScrollRef, interceptSc
 
       const ratio = N > 1 ? clamp01(fly.cur / (N - 1)) : 1;
       if (bandRef.current) {
-        bandRef.current.style.transform = `translate(${(-ratio * 140).toFixed(1)}px, ${(ratio * 70).toFixed(1)}px)`;
+        bandRef.current.style.transform = `translate3d(${(-ratio * 140).toFixed(1)}px, ${(ratio * 70).toFixed(1)}px, 0)`;
       }
 
       const k = Math.max(0, Math.min(N - 1, Math.round(fly.cur)));
@@ -295,7 +295,7 @@ function TeamStageInner({ deltaRef, initialFromNext, spaceScrollRef, interceptSc
               className="tm-card"
             >
               <i className="tm-rd" aria-hidden="true" />
-              <img className="tm-ph" src={item.person.photo} alt={item.person.name} loading="lazy" />
+              <img className="tm-ph" src={item.person.photo} alt={item.person.name} loading="lazy" decoding="async" />
               <h3>{item.person.name}</h3>
               <p className="tm-rl">{item.person.role}</p>
               <div className="tm-lk">

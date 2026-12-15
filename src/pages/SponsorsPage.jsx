@@ -44,7 +44,7 @@ export default function SponsorsPage({ progress = 0, totalPages = 9 }) {
 
                 <div className="sponsor-body">
                   {logoUrl ? (
-                    <img className="sponsor-logo" src={logoUrl} alt={sp.name} loading="lazy" />
+                    <img className="sponsor-logo" src={logoUrl} alt={sp.name} loading="lazy" decoding="async" />
                   ) : (
                     <h3 className="sponsor-name">{sp.name}</h3>
                   )}

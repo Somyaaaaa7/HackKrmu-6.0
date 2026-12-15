@@ -18,10 +18,10 @@ export default function RocketRail({ progress = 0, activeIndex = 0, isThrusting 
   return (
     <aside className="rocket-rail" aria-label="Page Flight Progress">
       <div className="rocket-track">
-        {/* Lit flight trace from bottom up to rocket */}
+        {/* Lit flight trace from bottom up to rocket (GPU scaleY, zero layout thrash) */}
         <div
           className="rocket-trace"
-          style={{ height: `${bottomPct}%` }}
+          style={{ transform: `scaleY(${(bottomPct / 100).toFixed(4)})` }}
           aria-hidden="true"
         />
 
@@ -52,12 +52,13 @@ export default function RocketRail({ progress = 0, activeIndex = 0, isThrusting 
           );
         })}
 
-        {/* Pixel-art Rocket Ship */}
+        {/* Pixel-art Rocket Ship moved strictly on GPU compositor */}
         <div
-          className={`rocket-ship ${isThrusting ? "is-thrusting" : ""}`}
-          style={{ bottom: `${bottomPct}%` }}
+          className="rocket-ship-track"
+          style={{ transform: `translate3d(0, ${(-bottomPct).toFixed(3)}%, 0)` }}
           aria-hidden="true"
         >
+        <div className={`rocket-ship ${isThrusting ? "is-thrusting" : ""}`}>
           <svg width="30" height="38" viewBox="0 0 15 19" fill="none" shapeRendering="crispEdges">
             {/* Floating pixel smoke puffs (bottom-left & right-side matching reference) */}
             <g className="rocket-puffs">
@@ -104,6 +105,7 @@ export default function RocketRail({ progress = 0, activeIndex = 0, isThrusting 
             <rect x="5" y="10" width="5" height="3" fill="#ffffff" />
             <rect x="6" y="11" width="3" height="2" fill="#000000" />
           </svg>
+        </div>
         </div>
       </div>
     </aside>

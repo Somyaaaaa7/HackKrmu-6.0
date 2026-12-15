@@ -48,7 +48,7 @@ export default function AboutPage({ progress = 0, totalPages = 10 }) {
             <span className="corner-tick br" aria-hidden="true" />
 
             <div className="about-photo-inner">
-              <img src={ABOUT_INFO.photo} alt={ABOUT_INFO.photoAlt} />
+              <img src={ABOUT_INFO.photo} alt={ABOUT_INFO.photoAlt} loading="lazy" decoding="async" />
             </div>
 
             <div className="about-photo-caption">

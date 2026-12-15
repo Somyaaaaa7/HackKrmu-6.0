@@ -61,13 +61,25 @@ function RocketTimelineInner({ scroll, days, timelineRef }) {
     }
 
     const n = ev.length;
-    const sH0 = stage.current.clientHeight || 360;
-    const trackH = Math.max(TOP + (n - 1) * GAP + BOT, sH0);
+    let sH = stage.current.clientHeight || 360;
+    let sW = stage.current.clientWidth || 360;
+    const onResize = () => {
+      if (!stage.current) return;
+      sH = stage.current.clientHeight || 360;
+      sW = stage.current.clientWidth || 360;
+    };
+    window.addEventListener("resize", onResize);
+
+    const trackH = Math.max(TOP + (n - 1) * GAP + BOT, sH);
     const yy = (i) => trackH - BOT - i * GAP; // event 0 at the bottom
 
     track.current.style.height = `${trackH}px`;
     base.current.style.top = `${yy(n - 1) - 60}px`;
     base.current.style.height = `${yy(0) - yy(n - 1) + 120}px`;
+    fill.current.style.top = "0px";
+    fill.current.style.height = "1px";
+    fill.current.style.transformOrigin = "0 0";
+    fill.current.style.willChange = "transform";
     nodes.current.forEach((d, i) => {
       if (d) d.style.top = `${yy(i)}px`;
     });
@@ -78,7 +90,7 @@ function RocketTimelineInner({ scroll, days, timelineRef }) {
     let dur = 2800;
     let phase = "fly";
     let ry = yy(0) + 200;
-    let cam = trackH - sH0;
+    let cam = trackH - sH;
     let label = "";
     let last = performance.now();
     let raf = 0;
@@ -127,15 +139,14 @@ function RocketTimelineInner({ scroll, days, timelineRef }) {
         return;
       }
 
-      const sH = stage.current.clientHeight;
       cam += (Math.max(0, Math.min(trackH - sH, ry - sH * 0.6)) - cam) * 0.08;
-      track.current.style.transform = `translateY(${-cam}px)`;
-      rk.current.style.transform = `translate(${stage.current.clientWidth / 2 - 18}px, ${ry + 8}px)`;
-      fl.current.style.transform = `scaleY(${v + (v > 0.05 ? Math.random() * 0.15 : 0)})`;
+      track.current.style.transform = `translate3d(0, ${(-cam).toFixed(2)}px, 0)`;
+      rk.current.style.transform = `translate3d(${(sW / 2 - 18).toFixed(1)}px, ${(ry + 8).toFixed(2)}px, 0)`;
+      fl.current.style.transform = `scaleY(${(v + (v > 0.05 ? Math.random() * 0.15 : 0)).toFixed(3)})`;
 
       const ft = ry + 8 + RH;
-      fill.current.style.top = `${ft}px`;
-      fill.current.style.height = `${Math.max(0, yy(0) + 60 - ft)}px`;
+      const fillH = Math.max(0, yy(0) + 60 - ft);
+      fill.current.style.transform = `translate3d(0, ${ft.toFixed(2)}px, 0) scaleY(${fillH.toFixed(2)})`;
 
       const li = phase === "fly" && from >= 0 && p < 0.5 ? from : to;
       if (ev[li][0] !== label) {
@@ -154,7 +165,10 @@ function RocketTimelineInner({ scroll, days, timelineRef }) {
     };
 
     raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", onResize);
+    };
   }, [day, k, ev, days.length, scroll]);
 
   return (
