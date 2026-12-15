@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import SpaceBackground from "./components/SpaceBackground";
 import RocketRail from "./components/RocketRail";
 import IntroCountdown from "./components/IntroCountdown";
+import RotateToLandscape, { isPortraitPhoneViewport } from "./components/RotateToLandscape";
 import SiteWalkthrough from "./components/SiteWalkthrough";
 import HomePage from "./pages/HomePage";
 import AboutPage from "./pages/AboutPage";
@@ -27,6 +28,7 @@ export default function App() {
     jumpToPage,
   } = useSpaceScroll();
   const [introDone, setIntroDone] = useState(false);
+  const [portraitBlocked, setPortraitBlocked] = useState(isPortraitPhoneViewport);
   const prizeRef = useRef({ active: false, broken: false, clicks: 0, maxClicks: 6, replayNonce: 0, shake: 0 });
   const psRef = useRef({ active: false, broken: false, clicks: 0, maxClicks: 6, replayNonce: 0, shake: 0, hoveredIdx: -1 });
   const themeRef = useRef({ active: false, delta: 0, isRevealed: false });
@@ -95,7 +97,7 @@ export default function App() {
       />
 
       <SiteWalkthrough
-        enabled={introDone}
+        enabled={introDone && !portraitBlocked}
         activeIndex={activeIndex}
         jumpToPage={jumpToPage}
         manualInterruptRef={manualInterruptRef}
@@ -109,7 +111,9 @@ export default function App() {
 
       <span className="corner-mark" aria-hidden="true">(SS)</span>
 
-      {!introDone && <IntroCountdown onDone={() => setIntroDone(true)} />}
+      {!introDone && !portraitBlocked && <IntroCountdown onDone={() => setIntroDone(true)} />}
+
+      <RotateToLandscape onStatusChange={setPortraitBlocked} />
     </SpaceBackground>
   );
 }

@@ -325,14 +325,25 @@ function Stars() {
   );
 }
 
-function Rig({ scroll, idleRef, prizeRef, psRef, galleryRef, faqRef }) {
+function Rig({ scroll, idleRef, prizeRef, psRef, themeRef, galleryRef, faqRef }) {
   const mouse = useRef({ x: 0, y: 0 });
+  const themeMouse = useRef({ settled: false, moved: false, anchorX: 0, anchorY: 0 });
   const lookAtVec = useRef(new THREE.Vector3(0, 0, -20));
   const goalPos = useRef(new THREE.Vector3(0, 0, 10));
   const goalLook = useRef(new THREE.Vector3(0, 0, -20));
 
   useEffect(() => {
-    const mv = (e) => (mouse.current = { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 });
+    const mv = (e) => {
+      const nx = e.clientX / innerWidth - 0.5;
+      const ny = e.clientY / innerHeight - 0.5;
+      mouse.current = { x: nx, y: ny };
+      const tm = themeMouse.current;
+      if (tm.settled && !tm.moved) {
+        if (Math.hypot(nx - tm.anchorX, ny - tm.anchorY) > 0.025) {
+          tm.moved = true;
+        }
+      }
+    };
     addEventListener("pointermove", mv);
     return () => removeEventListener("pointermove", mv);
   }, []);
@@ -347,6 +358,26 @@ function Rig({ scroll, idleRef, prizeRef, psRef, galleryRef, faqRef }) {
 
     const faq = faqRef?.current;
     const gal = galleryRef?.current;
+    const thm = themeRef?.current;
+    const tm = themeMouse.current;
+
+    if (thm && thm.active) {
+      if (Math.abs(thm.delta || 0) <= 0.08) {
+        if (!tm.settled) {
+          tm.settled = true;
+          tm.moved = false;
+          tm.anchorX = mouse.current.x;
+          tm.anchorY = mouse.current.y;
+        }
+      } else {
+        tm.settled = false;
+        tm.moved = false;
+      }
+    } else {
+      tm.settled = false;
+      tm.moved = false;
+    }
+
     if (gal && gal.active && gal.camPos && gal.camLook) {
       const mx = mouse.current.x;
       const my = mouse.current.y;
@@ -376,13 +407,17 @@ function Rig({ scroll, idleRef, prizeRef, psRef, galleryRef, faqRef }) {
       lookAtVec.current.lerp(goalLook.current, k);
       camera.lookAt(lookAtVec.current);
     } else {
+      const themeLockedCenter = Boolean(thm?.active && !tm.moved);
       const lockCenter = Boolean(
+        themeLockedCenter ||
         (prizeRef?.current?.active && !prizeRef?.current?.broken) ||
         (psRef?.current?.active && !psRef?.current?.broken)
       );
+      const mxScale = thm?.active ? 2.0 : 3.0;
+      const myScale = thm?.active ? 1.35 : 2.0;
       goalPos.current.set(
-        lockCenter ? 0 : mouse.current.x * 3,
-        lockCenter ? 0 : -mouse.current.y * 2,
+        lockCenter ? 0 : mouse.current.x * mxScale,
+        lockCenter ? 0 : -mouse.current.y * myScale,
         10
       );
       goalLook.current.set(0, 0, -20);
@@ -1276,7 +1311,7 @@ function FaqRocksRig({ faqRef }) {
         ]),
         document.fonts.ready,
       ])
-        .catch(() => {})
+        .catch(() => { })
         .then(() => {
           if (cancelled) return;
           assets.rocks.forEach((r) => {
@@ -1303,17 +1338,17 @@ function FaqRocksRig({ faqRef }) {
     // Staggered organic constellation slots well clear of top heading, RocketRail (right), and bottom nav
     const anchors = isNarrow
       ? [
-          [-2.2, 3.2], [2.0, 2.8],
-          [-2.6, 1.2], [1.8, 0.8],
-          [-2.0, -0.8], [2.2, -1.0],
-          [-2.6, -2.8], [1.6, -2.9],
-          [-2.0, -4.4], [2.0, -4.5],
-        ]
+        [-2.2, 3.2], [2.0, 2.8],
+        [-2.6, 1.2], [1.8, 0.8],
+        [-2.0, -0.8], [2.2, -1.0],
+        [-2.6, -2.8], [1.6, -2.9],
+        [-2.0, -4.4], [2.0, -4.5],
+      ]
       : [
-          [-6.6, 2.1], [-1.2, 2.2], [4.4, 2.0],
-          [-8.2, -0.2], [-3.4, 0.2], [1.4, -0.2], [6.2, 0.1],
-          [-6.4, -2.3], [-0.9, -2.2], [4.6, -2.3],
-        ];
+        [-6.6, 2.1], [-1.2, 2.2], [4.4, 2.0],
+        [-8.2, -0.2], [-3.4, 0.2], [1.4, -0.2], [6.2, 0.1],
+        [-6.4, -2.3], [-0.9, -2.2], [4.6, -2.3],
+      ];
 
     const items = FAQS_LIST.map((_, i) => {
       const base = anchors[i % anchors.length];
@@ -1620,7 +1655,7 @@ function ThemeRocksRig({ themeRef }) {
         ]),
         document.fonts.ready,
       ])
-        .catch(() => {})
+        .catch(() => { })
         .then(() => {
           if (cancelled) return;
           assets.rocks.forEach((r) => {
@@ -1680,22 +1715,36 @@ function ThemeRocksRig({ themeRef }) {
     const t = clock.elapsedTime;
     const aspect = Math.max(0.5, camera.aspect || window.innerWidth / window.innerHeight);
     const isNarrow = aspect < 1;
+    const isShortLandscape = !isNarrow && window.innerHeight <= 520;
     const revealed = Boolean(ctrl.isRevealed);
 
-    // Larger fixed non-overlapping 3x2 grid slots on desktop (2x3 on mobile) centered neatly between heading and PS area
+    // Centered non-overlapping 3x2 grid calibrated for desktop, wide landscape phones, and narrow screens
     const narrowX = Math.min(1.68, Math.max(1.24, aspect * 2.5));
-    const cols = isNarrow
-      ? [-narrowX, narrowX]
-      : [-Math.max(3.65, Math.min(4.85, aspect * 2.85)), 0, Math.max(3.65, Math.min(4.85, aspect * 2.85))];
+    const deskX = Math.max(3.6, Math.min(4.85, aspect * (isShortLandscape ? 2.45 : 2.75)));
+    const cols = isNarrow ? [-narrowX, narrowX] : [-deskX, 0, deskX];
     const rows = isNarrow
       ? revealed
         ? [2.58, 0.95, -0.68]
         : [2.42, 0.36, -1.68]
-      : revealed
-        ? [2.45, 0.3]
-        : [2.02, -0.52];
+      : isShortLandscape
+        ? revealed
+          ? [2.1, -0.35]
+          : [1.88, -0.82]
+        : revealed
+          ? [2.42, 0.25]
+          : [2.08, -0.68];
     const narrowR = Math.min(0.94, Math.max(0.7, aspect * 1.44));
-    const baseRadius = isNarrow ? (revealed ? narrowR * 0.92 : narrowR) : revealed ? 1.1 : 1.24;
+    const baseRadius = isNarrow
+      ? revealed
+        ? narrowR * 0.92
+        : narrowR
+      : isShortLandscape
+        ? revealed
+          ? 0.94
+          : 1.02
+        : revealed
+          ? 1.08
+          : 1.2;
 
     const delta = ctrl.delta || 0;
     groupRef.current.position.z = Math.abs(delta) < 0.12 ? 0 : delta * 26;
@@ -1884,7 +1933,7 @@ function GallerySlabsRig({ galleryRef }) {
           loaded.push(t);
         },
         undefined,
-        () => {}
+        () => { }
       );
     });
     return () => {
@@ -2090,7 +2139,7 @@ export default function SpaceBackground({ scrollRef, prizeRef, psRef, themeRef, 
         <ThemeRocksRig themeRef={themeRef} />
         <GallerySlabsRig galleryRef={galleryRef} />
         <FaqRocksRig faqRef={faqRef} />
-        <Rig scroll={scroll} idleRef={idleRef} prizeRef={prizeRef} psRef={psRef} galleryRef={galleryRef} faqRef={faqRef} />
+        <Rig scroll={scroll} idleRef={idleRef} prizeRef={prizeRef} psRef={psRef} themeRef={themeRef} galleryRef={galleryRef} faqRef={faqRef} />
       </Canvas>
       {/* film grain */}
       <div style={{

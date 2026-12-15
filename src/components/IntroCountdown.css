@@ -110,3 +110,30 @@
   color: #ffffff;
   border-color: rgba(255, 255, 255, 0.55);
 }
+
+@media (max-height: 520px) {
+  .ic-center {
+    gap: 10px;
+  }
+
+  .ic-matrix-svg {
+    width: clamp(92px, 34vh, 180px);
+    height: auto;
+  }
+
+  .ic-label {
+    font-size: 12px;
+    letter-spacing: 0.24em;
+  }
+
+  .ic-sub {
+    font-size: 10px;
+  }
+
+  .ic-skip {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 5px 11px;
+    font-size: 10px;
+  }
+}

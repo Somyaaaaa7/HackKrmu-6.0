@@ -4,7 +4,7 @@ import { PixelHeading } from "../components/PixelWordmark";
 import { getPageTransition } from "../hooks/useSpaceScroll";
 import "./VenuePage.css";
 
-// Bundled Earth Studio zoom frames (src/assets/venue/footage/frame_000.jpg .. frame_240.jpg)
+// Bundled Earth Studio zoom keyframes (src/assets/venue/footage/frame_000.jpg .. frame_059.jpg)
 const FOOTAGE_GLOB = import.meta.glob("../assets/venue/footage/*.jpg", {
   eager: true,
   import: "default",
@@ -12,10 +12,7 @@ const FOOTAGE_GLOB = import.meta.glob("../assets/venue/footage/*.jpg", {
 const FRAME_URLS = Object.keys(FOOTAGE_GLOB)
   .sort()
   .map((k) => FOOTAGE_GLOB[k]);
-const TOTAL_FRAMES = FRAME_URLS.length || 241;
-
-const POOL_AHEAD = 20;
-const POOL_BEHIND = 3;
+const TOTAL_FRAMES = FRAME_URLS.length || 60;
 
 // Timeline (seconds) — starts once settled cleanly onto Venue
 const TITLE_ZOOM_START = 1.0; // Giant centered "VENUE?" starts rushing past camera
@@ -26,14 +23,13 @@ const ROCKET_END = 6.0; // Rocket enters Earth's atmosphere
 const ZOOM_START = 4.9; // Crisp Google Earth zoom starts
 const ZOOM_END = 12.8; // Reaches campus zoom cleanly
 const CAMPUS_FADE_START = 11.9; // Overlaps smoothly with final zoom momentum into hero photo
-const CAMPUS_FADE_END = 12.85; // Quick, seamless transition onto K.R. Mangalam University hero photo
+const CAMPUS_FADE_END = 12.85; // Seamless transition onto K.R. Mangalam University hero photo
 
-// Pinned milestone bitmaps (globe + campus overhead) + bounded sliding window cache
-const PINNED_FRAMES = new Map();
-const SLIDING_FRAMES = new Map();
-const IN_FLIGHT = new Set();
+const FRAMES_CACHE = new Map();
+const FAILED_FRAMES = new Set();
 let CAMPUS_BMP = null;
 let campusLoading = false;
+let streamActive = false;
 
 function loadBitmap(url) {
   return fetch(url)
@@ -65,7 +61,11 @@ function ensureCampusPhoto() {
   campusLoading = true;
   loadBitmap(VENUE_INFO.campusPhoto)
     .then((bmp) => {
-      CAMPUS_BMP = bmp;
+      if (streamActive) {
+        CAMPUS_BMP = bmp;
+      } else if (bmp && typeof bmp.close === "function") {
+        bmp.close();
+      }
     })
     .catch(() => {})
     .finally(() => {
@@ -73,71 +73,76 @@ function ensureCampusPhoto() {
     });
 }
 
-function requestFrame(idx) {
-  if (idx < 0 || idx >= TOTAL_FRAMES || !FRAME_URLS[idx]) return;
-  if (PINNED_FRAMES.has(idx) || SLIDING_FRAMES.has(idx) || IN_FLIGHT.has(idx)) return;
-  IN_FLIGHT.add(idx);
-  loadBitmap(FRAME_URLS[idx])
-    .then((bmp) => {
-      if (idx === 0 || idx === TOTAL_FRAMES - 1) {
-        PINNED_FRAMES.set(idx, bmp);
-      } else {
-        SLIDING_FRAMES.set(idx, bmp);
-      }
-    })
-    .catch(() => {})
-    .finally(() => {
-      IN_FLIGHT.delete(idx);
-    });
-}
-
-function syncSlidingWindow(centerIdx) {
-  const minKeep = Math.max(1, centerIdx - POOL_BEHIND);
-  const maxKeep = Math.min(TOTAL_FRAMES - 2, centerIdx + POOL_AHEAD);
-
-  for (const [idx, bmp] of SLIDING_FRAMES.entries()) {
-    if (idx < minKeep - 2 || idx > maxKeep + 4) {
-      SLIDING_FRAMES.delete(idx);
-      if (bmp && typeof bmp.close === "function") {
-        bmp.close();
-      }
-    }
-  }
-
-  requestFrame(0);
-  requestFrame(TOTAL_FRAMES - 1);
+// Stream keyframes strictly in order (0 -> TOTAL_FRAMES - 1) with bounded concurrency
+// so Earth never skips/teleports to the final frame on slow mobile connections.
+function startOrderedStream() {
+  if (streamActive) return;
+  streamActive = true;
   ensureCampusPhoto();
-  for (let i = Math.max(1, centerIdx); i <= maxKeep; i++) {
-    requestFrame(i);
+
+  let cursor = 0;
+  const concurrency = 6;
+
+  const pump = () => {
+    if (!streamActive) return;
+    while (cursor < TOTAL_FRAMES && (FRAMES_CACHE.has(cursor) || FAILED_FRAMES.has(cursor))) {
+      cursor += 1;
+    }
+    if (cursor >= TOTAL_FRAMES) return;
+    const idx = cursor++;
+    const url = FRAME_URLS[idx];
+    if (!url) {
+      FAILED_FRAMES.add(idx);
+      pump();
+      return;
+    }
+    loadBitmap(url)
+      .then((bmp) => {
+        if (!streamActive) {
+          if (bmp && typeof bmp.close === "function") bmp.close();
+          return;
+        }
+        FRAMES_CACHE.set(idx, bmp);
+      })
+      .catch(() => {
+        FAILED_FRAMES.add(idx);
+      })
+      .finally(() => {
+        if (streamActive) pump();
+      });
+  };
+
+  for (let w = 0; w < concurrency; w++) {
+    pump();
   }
 }
 
-function releaseSlidingFrames() {
-  for (const [idx, bmp] of SLIDING_FRAMES.entries()) {
-    SLIDING_FRAMES.delete(idx);
+function releaseAllFrames() {
+  streamActive = false;
+  for (const [, bmp] of FRAMES_CACHE.entries()) {
     if (bmp && typeof bmp.close === "function") {
       bmp.close();
     }
   }
+  FRAMES_CACHE.clear();
+  FAILED_FRAMES.clear();
+  if (CAMPUS_BMP && typeof CAMPUS_BMP.close === "function") {
+    CAMPUS_BMP.close();
+  }
+  CAMPUS_BMP = null;
 }
 
-function getFrame(idx) {
+// Search ONLY backward so missing future frames NEVER skip ahead onto the final campus frame
+function getFrameBackwardOnly(idx) {
   const clamped = Math.max(0, Math.min(TOTAL_FRAMES - 1, idx));
-  if (PINNED_FRAMES.has(clamped)) return PINNED_FRAMES.get(clamped);
-  if (SLIDING_FRAMES.has(clamped)) return SLIDING_FRAMES.get(clamped);
-  for (let d = 1; d < TOTAL_FRAMES; d++) {
-    const down = clamped - d;
-    if (down >= 0) {
-      if (PINNED_FRAMES.has(down)) return PINNED_FRAMES.get(down);
-      if (SLIDING_FRAMES.has(down)) return SLIDING_FRAMES.get(down);
-    }
-    const up = clamped + d;
-    if (up < TOTAL_FRAMES) {
-      if (PINNED_FRAMES.has(up)) return PINNED_FRAMES.get(up);
-      if (SLIDING_FRAMES.has(up)) return SLIDING_FRAMES.get(up);
-    }
+  for (let d = clamped; d >= 0; d--) {
+    if (FRAMES_CACHE.has(d)) return FRAMES_CACHE.get(d);
   }
   return null;
+}
+
+function isFrameBuffered(idx) {
+  return FRAMES_CACHE.has(idx) || FAILED_FRAMES.has(idx);
 }
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -162,7 +167,7 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
   const canvasRef = useRef(null);
   const titleRef = useRef(null);
   const controlsRef = useRef(null);
-  const animRef = useRef({ started: false, t0: 0 });
+  const animRef = useRef({ started: false, simTime: 0, lastNow: 0 });
 
   // Page index 9 ("Venue")
   let delta = progress - 9;
@@ -173,27 +178,28 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
   const isVisible = absDelta < 0.78;
   const isFocused = absDelta < 0.14;
 
-  // Trigger launch timing & media loading ONLY once settled onto Venue (eliminates lag while leaving FAQ'S)
+  // Begin ordered streaming as soon as Venue enters view; start timeline ONLY once settled
   useEffect(() => {
     if (!isVisible) {
       animRef.current.started = false;
-      releaseSlidingFrames();
+      animRef.current.simTime = 0;
+      animRef.current.lastNow = 0;
+      releaseAllFrames();
       return;
     }
+    startOrderedStream();
     if (isFocused && !animRef.current.started) {
       animRef.current.started = true;
-      animRef.current.t0 = performance.now();
-      requestFrame(0);
-      requestFrame(TOTAL_FRAMES - 1);
-      ensureCampusPhoto();
-      for (let i = 1; i <= 16; i++) requestFrame(i);
+      animRef.current.simTime = 0;
+      animRef.current.lastNow = performance.now();
     }
   }, [isVisible, isFocused]);
 
   const handleReplay = () => {
+    startOrderedStream();
     animRef.current.started = true;
-    animRef.current.t0 = performance.now();
-    syncSlidingWindow(0);
+    animRef.current.simTime = 0;
+    animRef.current.lastNow = performance.now();
   };
 
   useEffect(() => {
@@ -265,13 +271,30 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
       ctx.restore();
     };
 
-    let lastSyncedWindow = -1;
     let rafId = 0;
     const render = (now) => {
       const a = animRef.current;
-      const t = a.started ? Math.max(0, (now - a.t0) / 1000) : 0;
+      if (a.started) {
+        const dt = a.lastNow ? clamp((now - a.lastNow) / 1000, 0, 0.05) : 0;
+        a.lastNow = now;
+        const candidateT = a.simTime + dt;
 
-      // 1) Giant centered "VENUE?" holds steady dead center, then glides smoothly past camera without pixel snapping
+        // Buffer-gate during Earth zoom so frames ALWAYS play continuously without freezing or skipping
+        let allowAdvance = true;
+        if (candidateT > ZOOM_START && a.simTime < CAMPUS_FADE_END + 1.5) {
+          const checkNorm = smoothstep(candidateT, ZOOM_START, ZOOM_END);
+          const checkIdx = Math.floor(checkNorm * (TOTAL_FRAMES - 1));
+          const checkHi = Math.min(TOTAL_FRAMES - 1, checkIdx + 1);
+          const needCampus = candidateT >= CAMPUS_FADE_START ? Boolean(CAMPUS_BMP) : true;
+          allowAdvance = isFrameBuffered(checkIdx) && isFrameBuffered(checkHi) && needCampus;
+        }
+        if (allowAdvance) {
+          a.simTime = candidateT;
+        }
+      }
+      const t = a.started ? a.simTime : 0;
+
+      // 1) Giant centered "VENUE?" holds steady dead center, then glides smoothly past camera
       if (titleRef.current) {
         if (t >= TITLE_ZOOM_END) {
           titleRef.current.style.opacity = "0";
@@ -279,8 +302,7 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
         } else {
           const introAlpha = a.started ? smoothstep(t, 0.0, 0.35) : 1;
           const flyU = smoothstep(t, TITLE_ZOOM_START, TITLE_ZOOM_END);
-          const scale =
-            1 + (Math.pow(9.0, Math.pow(flyU, 1.45)) - 1);
+          const scale = 1 + (Math.pow(9.0, Math.pow(flyU, 1.45)) - 1);
           const fadeOut = 1 - smoothstep(t, TITLE_ZOOM_START + 0.55, TITLE_ZOOM_END);
           const alpha = introAlpha * fadeOut;
 
@@ -304,66 +326,69 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
       const fHi = Math.min(TOTAL_FRAMES - 1, fLo + 1);
       const fFrac = exactFrame - fLo;
 
-      if (a.started && fLo !== lastSyncedWindow) {
-        lastSyncedWindow = fLo;
-        syncSlidingWindow(fLo);
-      }
-
       // 2) Earth emerges after "VENUE?" clears, runs 60fps optical-interpolated Earth Studio zoom
       const earthFadeIn = smoothstep(t, EARTH_APPEAR, EARTH_APPEAR + 1.15);
-      const imgA = getFrame(fLo);
-      const imgB = getFrame(fHi);
-      const campusMix = smoothstep(t, CAMPUS_FADE_START, CAMPUS_FADE_END);
+      const imgA = getFrameBackwardOnly(fLo);
+      const imgB = FRAMES_CACHE.get(fHi) || null;
+      const campusMix = CAMPUS_BMP ? smoothstep(t, CAMPUS_FADE_START, CAMPUS_FADE_END) : 0;
 
       if (earthFadeIn > 0.005 && imgA && campusMix < 0.995) {
-        const refW = imgA.width || 1280;
-        const refH = imgA.height || 720;
+        const refW = imgA.width || 1024;
+        const refH = imgA.height || 576;
         const rect = getCoverRect(refW, refH, W, H);
 
-        const baseGlobeR = rect.dh * 0.246;
+        // Exact measured globe limb center (0.4914, 0.4868) & tight radius (0.236 * dh) prevents any dark rim around Earth
+        const trueGlobeCx = rect.dx + rect.dw * 0.4914;
+        const trueGlobeCy = rect.dy + rect.dh * 0.4868;
+        const baseGlobeR = rect.dh * 0.236;
         const preScale =
           t < ZOOM_START
             ? 0.22 + 0.78 * smoothstep(t, EARTH_APPEAR, ZOOM_START)
             : 1;
-        const expandMix = smoothstep(t, ZOOM_START + 0.15, ZOOM_START + 1.45);
+        const expandMix = smoothstep(t, ZOOM_START + 0.12, ZOOM_START + 1.35);
+        const globeX = trueGlobeCx * (1 - expandMix) + cx * expandMix;
+        const globeY = trueGlobeCy * (1 - expandMix) + cy * expandMix;
         const maxRadius = Math.hypot(W, H) * 0.65;
         const clipR = baseGlobeR * preScale * (1 - expandMix) + maxRadius * expandMix;
 
         if (expandMix < 0.98) {
-          const haloR = baseGlobeR * preScale * 1.38;
-          const haloAlpha = earthFadeIn * (1 - expandMix) * 0.52;
+          const scaledCenterX = cx + (globeX - cx) * preScale;
+          const scaledCenterY = cy + (globeY - cy) * preScale;
+          const scaledR = baseGlobeR * preScale;
+          const haloR = scaledR * 1.32;
+          const haloAlpha = earthFadeIn * (1 - expandMix) * 0.48;
           const halo = ctx.createRadialGradient(
-            cx,
-            cy,
-            baseGlobeR * preScale * 0.82,
-            cx,
-            cy,
+            scaledCenterX,
+            scaledCenterY,
+            scaledR * 0.88,
+            scaledCenterX,
+            scaledCenterY,
             haloR
           );
           halo.addColorStop(0, `rgba(92, 168, 255, ${haloAlpha})`);
           halo.addColorStop(1, "rgba(92, 168, 255, 0)");
           ctx.fillStyle = halo;
           ctx.beginPath();
-          ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
+          ctx.arc(scaledCenterX, scaledCenterY, haloR, 0, Math.PI * 2);
           ctx.fill();
         }
 
         ctx.save();
-        if (expandMix < 0.995) {
-          ctx.beginPath();
-          ctx.arc(cx, cy, clipR, 0, Math.PI * 2);
-          ctx.clip();
-        }
-
         if (preScale < 0.999) {
           ctx.translate(cx, cy);
           ctx.scale(preScale, preScale);
           ctx.translate(-cx, -cy);
         }
 
+        if (expandMix < 0.995) {
+          ctx.beginPath();
+          ctx.arc(globeX, globeY, baseGlobeR * (1 - expandMix) + maxRadius * expandMix, 0, Math.PI * 2);
+          ctx.clip();
+        }
+
         const earthOpacity = earthFadeIn * (1 - campusMix);
-        // Sub-frame optical zoom interpolation removes micro-stepping between adjacent frames
-        const opticalZoomSpan = expandMix > 0.4 ? 0.022 : 0;
+        // Smooth sub-frame optical scale interpolation across 60 keyframes
+        const opticalZoomSpan = expandMix > 0.35 ? 0.055 : 0;
         const scaleA = 1 + fFrac * opticalZoomSpan;
         ctx.save();
         if (scaleA > 1.0001) {
@@ -430,8 +455,9 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
       if (t >= ROCKET_START && t < ROCKET_END) {
         const flyP = clamp((t - ROCKET_START) / (ROCKET_END - ROCKET_START), 0, 1);
         const easedFly = smoothstep(t, ROCKET_START, ROCKET_END);
+        const targetRocketY = cy + H * 0.01;
         const ry =
-          H * 1.12 + (cy + H * 0.02 - H * 1.12) * easedFly + Math.sin(t * 10) * 1.1;
+          H * 1.12 + (targetRocketY - H * 1.12) * easedFly + Math.sin(t * 10) * 1.1;
         const rScale = 0.96 - 0.8 * flyP;
         const rIn = smoothstep(t, ROCKET_START, ROCKET_START + 0.35);
         const rOut = 1 - smoothstep(t, ROCKET_END - 0.8, ROCKET_END);

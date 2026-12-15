@@ -57,3 +57,16 @@ a {
   color: rgba(255, 255, 255, 0.42);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
 }
+
+@media (max-height: 520px) {
+  .section-pixel-heading {
+    width: min(44vw, 270px);
+    max-width: min(44vw, 270px);
+  }
+
+  .corner-mark {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    font-size: 9.5px;
+  }
+}

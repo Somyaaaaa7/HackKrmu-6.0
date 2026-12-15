@@ -308,27 +308,43 @@
   gap: 10px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 640px), (max-height: 520px) {
   .wt-prompt {
-    padding: 22px 18px 18px;
+    width: min(390px, calc(100vw - 32px));
+    padding: 16px 18px 14px;
+  }
+
+  .wt-prompt-title {
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+
+  .wt-prompt-desc {
+    font-size: 12.5px;
+    margin-bottom: 14px;
   }
 
   .wt-reopen {
-    left: 16px;
-    bottom: 16px;
-    font-size: 10px;
+    left: max(12px, env(safe-area-inset-left));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    padding: 6px 11px;
+    font-size: 9.5px;
   }
 
   .wt-bar {
-    left: 12px;
-    top: 12px;
-    padding: 7px 9px;
-    gap: 8px;
+    left: max(10px, env(safe-area-inset-left));
+    top: max(8px, env(safe-area-inset-top));
+    padding: 5px 8px;
+    gap: 6px;
+  }
+
+  .wt-step-label {
+    font-size: 9.5px;
   }
 
   .wt-ctl,
   .wt-stop {
     padding: 4px 8px;
-    font-size: 9.5px;
+    font-size: 9px;
   }
 }

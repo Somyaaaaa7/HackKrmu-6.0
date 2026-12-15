@@ -85,3 +85,19 @@
   color: #050507;
   border-color: #ffffff;
 }
+
+@media (max-height: 520px) {
+  .venue-center-title {
+    width: min(68vw, 520px);
+  }
+
+  .venue-controls {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    padding: 0 42px;
+  }
+
+  .venue-pill-btn {
+    padding: 6px 14px;
+    font-size: 10px;
+  }
+}

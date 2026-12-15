@@ -230,3 +230,36 @@
     padding: 0;
   }
 }
+
+@media (max-height: 520px) {
+  .home-page {
+    padding: 12px 42px 14px 20px;
+  }
+
+  .home-hero-inner {
+    gap: clamp(8px, 2.2dvh, 16px);
+  }
+
+  .home-wordmark-wrap {
+    width: min(56vw, 450px);
+  }
+
+  .home-kicker {
+    font-size: 11px;
+  }
+
+  .home-cta-group {
+    gap: 10px;
+  }
+
+  .pill-cta {
+    padding: 8px 18px;
+    font-size: 12.5px;
+  }
+
+  .pill-cta--instagram {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+  }
+}

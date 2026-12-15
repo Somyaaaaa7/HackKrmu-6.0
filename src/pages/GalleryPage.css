@@ -111,3 +111,26 @@
     padding: 8px 10px;
   }
 }
+
+@media (max-height: 520px) {
+  .gl-head {
+    top: max(10px, env(safe-area-inset-top));
+  }
+
+  .gl-hint {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+  }
+
+  .gl-panel {
+    left: 16px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    padding: 6px 8px;
+  }
+
+  .gl-row button {
+    padding: 6px 10px;
+    font-size: 10.5px;
+  }
+}

@@ -262,3 +262,31 @@
     letter-spacing: 0.1em;
   }
 }
+
+@media (max-height: 520px) {
+  .pz-header {
+    top: max(10px, env(safe-area-inset-top));
+  }
+
+  .pz-replay {
+    top: max(10px, env(safe-area-inset-top));
+    right: 46px;
+    bottom: auto;
+    padding: 5px 12px;
+    font-size: 9.5px;
+  }
+
+  .pz-hint {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    font-size: 9.5px;
+  }
+
+  .pz-note {
+    bottom: max(36px, calc(env(safe-area-inset-bottom) + 30px));
+  }
+
+  .pz-note div {
+    padding: 6px 12px;
+    font-size: 9.5px;
+  }
+}

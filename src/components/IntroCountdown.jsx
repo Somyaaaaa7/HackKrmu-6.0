@@ -89,14 +89,31 @@ export default function IntroCountdown({ onDone }) {
 
   useEffect(() => {
     let rafId = 0;
-    const holdZeroMs = 360;
-    const countDuration = Math.min(3600, Math.max(1500, targetDays * 48));
-    const lockTimeMs = holdZeroMs + countDuration;
-    const start = performance.now();
-    let lastShown = -1;
+    let exitTimer = 0;
+    let doneTimer = 0;
+    const holdZeroMs = 460;
+    const countDuration = targetDays > 0 ? Math.min(3600, Math.max(1650, targetDays * 46)) : 0;
+
+    // Wait 2 painted animation frames so heavy initial Three.js/shader warm-up
+    // never skips past "00" on mobile or first visit; accumulate clamped frame dt only.
+    let warmupFrames = 2;
+    let lastNow = 0;
+    let elapsed = 0;
+    let lastShown = 0;
+    setDisplayNum(0);
 
     const step = (now) => {
-      const elapsed = now - start;
+      if (warmupFrames > 0) {
+        warmupFrames -= 1;
+        lastNow = now;
+        rafId = requestAnimationFrame(step);
+        return;
+      }
+
+      const dt = Math.min(Math.max(now - lastNow, 0), 34);
+      lastNow = now;
+      elapsed += dt;
+
       if (elapsed < holdZeroMs) {
         if (lastShown !== 0) {
           lastShown = 0;
@@ -105,8 +122,9 @@ export default function IntroCountdown({ onDone }) {
         rafId = requestAnimationFrame(step);
         return;
       }
-      const k = Math.min(1, (elapsed - holdZeroMs) / countDuration);
-      // Balanced linear + sine S-curve so every intermediate digit ticks visibly and settles smoothly
+
+      const k = countDuration > 0 ? Math.min(1, (elapsed - holdZeroMs) / countDuration) : 1;
+      // Balanced linear + sine S-curve so 00 -> targetDays counts smoothly across painted frames
       const sCurve = 0.5 - 0.5 * Math.cos(Math.PI * k);
       const fluent = 0.55 * k + 0.45 * sCurve;
       const val = Math.round(targetDays * fluent);
@@ -115,18 +133,18 @@ export default function IntroCountdown({ onDone }) {
         lastShown = val;
         setDisplayNum(val);
       }
+
       if (k < 1) {
         rafId = requestAnimationFrame(step);
       } else {
         setDisplayNum(targetDays);
         setLocked(true);
+        exitTimer = setTimeout(() => setExiting(true), 950);
+        doneTimer = setTimeout(() => onDone?.(), 1500);
       }
     };
 
     rafId = requestAnimationFrame(step);
-
-    const exitTimer = setTimeout(() => setExiting(true), lockTimeMs + 950);
-    const doneTimer = setTimeout(() => onDone?.(), lockTimeMs + 1500);
 
     return () => {
       cancelAnimationFrame(rafId);

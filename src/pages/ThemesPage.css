@@ -388,3 +388,49 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-height: 520px) {
+  .themes-page,
+  .themes-page.is-revealed-stage {
+    padding: 10px 42px 8px 18px;
+  }
+
+  .ps-panel {
+    width: auto;
+    min-width: 280px;
+    max-width: min(84vw, 460px);
+    padding: 7px 14px 8px;
+    gap: 5px;
+  }
+
+  .ps-status-text {
+    font-size: 0.72rem;
+  }
+
+  .ps-clock {
+    padding: 4px 12px;
+    font-size: 0.96rem;
+    gap: 7px;
+  }
+
+  .ps-locked-note {
+    font-size: 0.56rem;
+    line-height: 1.25;
+  }
+
+  .ps3d-stage {
+    top: 46%;
+  }
+
+  .ps3d-hint {
+    bottom: 8px;
+    font-size: 9px;
+  }
+
+  .ps3d-replay {
+    right: 40px;
+    bottom: 8px;
+    padding: 5px 12px;
+    font-size: 9.5px;
+  }
+}

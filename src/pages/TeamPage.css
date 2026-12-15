@@ -237,3 +237,55 @@
     bottom: max(16px, env(safe-area-inset-bottom));
   }
 }
+
+@media (max-height: 520px) {
+  .tm-header {
+    top: max(10px, env(safe-area-inset-top));
+  }
+
+  .tm-chapter h2 {
+    font-size: clamp(24px, 6.2vh, 38px);
+  }
+
+  .tm-card {
+    width: min(215px, 34vw);
+    padding: 10px 12px 12px;
+  }
+
+  .tm-rd {
+    width: 24px;
+    height: 2px;
+    margin-bottom: 8px;
+  }
+
+  .tm-ph {
+    height: clamp(76px, 23vh, 108px);
+    margin-bottom: 8px;
+  }
+
+  .tm-card h3 {
+    font-size: 14px;
+    min-height: 1.7em;
+    margin-bottom: 3px;
+  }
+
+  .tm-rl {
+    font-size: 10px;
+    margin-bottom: 8px;
+  }
+
+  .tm-lk a {
+    padding: 5px 9px;
+    font-size: 9.5px;
+  }
+
+  .tm-nav-wrap {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+
+  .tm-step {
+    padding: 6px 14px;
+    font-size: 12px;
+  }
+}

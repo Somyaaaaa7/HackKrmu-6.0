@@ -142,11 +142,11 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-height: 520px) {
   .rocket-rail {
-    right: max(6px, env(safe-area-inset-right));
+    right: max(8px, env(safe-area-inset-right));
     width: 24px;
-    height: 44dvh;
+    height: min(56dvh, 230px);
   }
 
   .wp-label {
