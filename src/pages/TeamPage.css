@@ -111,9 +111,10 @@
 }
 
 .tm-group--quad {
+  top: 53%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(12px, 2dvh, 22px) clamp(24px, 4.5vw, 76px);
+  gap: clamp(10px, 1.6dvh, 18px) clamp(24px, 4.5vw, 76px);
   align-items: stretch;
   justify-items: center;
 }
@@ -136,8 +137,8 @@
 
 .tm-card.is-compact {
   width: clamp(256px, 23vw, 340px);
-  min-height: clamp(256px, 34dvh, 360px);
-  padding: clamp(16px, 2dvh, 22px) 18px clamp(18px, 2.2dvh, 24px);
+  min-height: clamp(232px, 31dvh, 330px);
+  padding: clamp(12px, 1.6dvh, 18px) 18px clamp(14px, 1.8dvh, 20px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -180,8 +181,8 @@
 }
 
 .tm-card.is-compact .tm-ph {
-  height: clamp(146px, 20.5dvh, 224px);
-  margin-bottom: 14px;
+  height: clamp(128px, 18dvh, 198px);
+  margin-bottom: 10px;
 }
 
 .tm-card.is-active .tm-ph,
