@@ -1834,11 +1834,20 @@ function ThemeRocksRig({ themeRef }) {
   );
 }
 
-const GAL_FW = 2.0;
-const GAL_FH = 1.45;
-const GAL_SX = 2.62;
-const GAL_SY = 2.02;
+const GAL_FW = 3.2;
+const GAL_FH = 2.4;
+const GAL_SX = 4.4;
+const GAL_SY = 3.6;
 const GAL_TN = Math.tan((27.5 * Math.PI) / 180);
+
+function getGalleryGridConfig() {
+  const vw = typeof window !== "undefined" ? window.innerWidth : 1280;
+  const vh = typeof window !== "undefined" ? window.innerHeight : 720;
+  const isSmall = vw < 900 || vh < 560;
+  return isSmall
+    ? { cols: 3, sx: 3.85, sy: 2.95, isSmall: true }
+    : { cols: 6, sx: GAL_SX, sy: GAL_SY, isSmall: false };
+}
 
 const galleryPhotoVert =
   "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}";
@@ -1903,18 +1912,17 @@ function GallerySlabsRig({ galleryRef }) {
       roughness: 0.95,
       metalness: 0.03,
     });
-    const slabGeo = new THREE.BoxGeometry(GAL_FW + 0.22, GAL_FH + 0.22, 0.16);
+    const slabGeo = new THREE.BoxGeometry(GAL_FW + 0.34, GAL_FH + 0.34, 0.22);
     const photoGeo = new THREE.PlaneGeometry(GAL_FW, GAL_FH);
 
-    const aspect0 = typeof window !== "undefined" ? window.innerWidth / window.innerHeight : 1.6;
-    const cols = aspect0 >= 1.6 ? 8 : aspect0 >= 1.15 ? 6 : 3;
+    const { cols, sx, sy } = getGalleryGridConfig();
     const rows = Math.ceil(GALLERY_IMAGES.length / cols);
 
     const items = GALLERY_IMAGES.map((entry, i) => {
       const c = i % cols;
       const r = Math.floor(i / cols);
-      const ox = (Math.random() - 0.5) * 0.24;
-      const oy = (Math.random() - 0.5) * 0.18;
+      const ox = (Math.random() - 0.5) * 0.36;
+      const oy = (Math.random() - 0.5) * 0.28;
       const placeholderTex = createGalleryPlaceholderTex(i);
       const pm = new THREE.ShaderMaterial({
         vertexShader: galleryPhotoVert,
@@ -1934,9 +1942,9 @@ function GallerySlabsRig({ galleryRef }) {
         ox,
         oy,
         pos: new THREE.Vector3(
-          (c - (cols - 1) / 2) * GAL_SX + (r % 2 ? GAL_SX * 0.12 : -GAL_SX * 0.06) + ox,
-          ((rows - 1) / 2 - r) * GAL_SY + oy,
-          (Math.random() - 0.5) * 1.8
+          (c - (cols - 1) / 2) * sx + (r % 2 ? sx * 0.14 : -sx * 0.08) + ox,
+          ((rows - 1) / 2 - r) * sy + oy,
+          (Math.random() - 0.5) * 2.2
         ),
         rz: (Math.random() - 0.5) * 0.08,
         ph: Math.random() * 6.28,
@@ -2086,8 +2094,8 @@ function GallerySlabsRig({ galleryRef }) {
     const sel = typeof ctrl.selected === "number" ? ctrl.selected : -1;
     const asp = Math.max(0.5, camera.aspect || window.innerWidth / window.innerHeight);
 
-    // Reflow columns dynamically if user rotated phone from portrait -> landscape after page loaded
-    const liveCols = asp >= 1.6 ? 8 : asp >= 1.15 ? 6 : 3;
+    // Small devices use tall 3-col vertical layout; laptops/desktops keep classic 6x4 gallery
+    const { cols: liveCols, sx, sy, isSmall } = getGalleryGridConfig();
     if (liveCols !== assets.lastCols) {
       assets.lastCols = liveCols;
       assets.cols = liveCols;
@@ -2095,25 +2103,25 @@ function GallerySlabsRig({ galleryRef }) {
       assets.items.forEach((o, i) => {
         const c = i % liveCols;
         const r = Math.floor(i / liveCols);
-        o.pos.x = (c - (liveCols - 1) / 2) * GAL_SX + (r % 2 ? GAL_SX * 0.12 : -GAL_SX * 0.06) + o.ox;
-        o.pos.y = ((assets.rows - 1) / 2 - r) * GAL_SY + o.oy;
+        o.pos.x = (c - (liveCols - 1) / 2) * sx + (r % 2 ? sx * 0.14 : -sx * 0.08) + o.ox;
+        o.pos.y = ((assets.rows - 1) / 2 - r) * sy + o.oy;
       });
     }
 
-    const homeZ = Math.max(
-      (assets.rows * GAL_SY + 4.1) / (2 * GAL_TN),
-      (assets.cols * GAL_SX + 5.2) / (2 * GAL_TN * asp),
-      12.4
-    );
-    const nearZ = Math.max(4.4, (GAL_FH + 0.22) / 2 / GAL_TN / 0.62, (GAL_FW + 0.22) / 2 / GAL_TN / asp / 0.78);
+    const homeZ = isSmall
+      ? Math.max((assets.rows * sy + 4.4) / (2 * GAL_TN), (assets.cols * sx + 3.8) / (2 * GAL_TN * asp), 14)
+      : Math.max((assets.rows * sy + 4.8) / (2 * GAL_TN), (assets.cols * sx + 5.6) / (2 * GAL_TN * asp), 14.5);
+    const nearZ = Math.max(5.2, (GAL_FH + 0.34) / 2 / GAL_TN / 0.62, (GAL_FW + 0.34) / 2 / GAL_TN / asp / 0.8);
 
     if (sel >= 0 && sel < assets.items.length) {
       const p = assets.items[sel].pos;
       assets.camPos.set(p.x, p.y, p.z + nearZ);
       assets.camLook.copy(p);
     } else {
-      assets.camPos.set(0.28, 0.12, homeZ);
-      assets.camLook.set(0.28, 0.12, 0);
+      const cx = isSmall ? 0 : 0.35;
+      const cy = isSmall ? 0.25 : 0.45;
+      assets.camPos.set(cx, cy, homeZ);
+      assets.camLook.set(cx, cy, 0);
     }
     ctrl.camPos = assets.camPos;
     ctrl.camLook = assets.camLook;
