@@ -66,8 +66,7 @@ export default function IntroCountdown({ onDone }) {
       return { targetDays: 0, statusLabel: "HACKATHON ENDED • SEE YOU NEXT YEAR" };
     }
     if (now >= startMs) {
-      const remDays = Math.floor((endMs - now) / (1000 * 60 * 60 * 24));
-      return { targetDays: remDays, statusLabel: "HACKATHON IS LIVE" };
+      return { targetDays: 0, statusLabel: "HACKATHON IS LIVE" };
     }
     // Uses Math.floor to stay 100% synced with the main website CountdownTimer DAYS digit
     const remainingMs = Math.max(0, startMs - now);
@@ -137,8 +136,9 @@ export default function IntroCountdown({ onDone }) {
       } else {
         setDisplayNum(targetDays);
         setLocked(true);
-        exitTimer = setTimeout(() => setExiting(true), 380);
-        doneTimer = setTimeout(() => onDone?.(), 730);
+        const holdLockedMs = targetDays === 0 ? 950 : 380;
+        exitTimer = setTimeout(() => setExiting(true), holdLockedMs);
+        doneTimer = setTimeout(() => onDone?.(), holdLockedMs + 350);
       }
     };
 

@@ -31,6 +31,8 @@ Everything editable is controlled from **one file**: `src/config.js` and numbere
 | :--- | :--- | :--- |
 | **Event Start & End Timers** | `src/config.js` | `START_DATE`, `END_DATE`, `WARNING_HOURS` |
 | **Problem Statements Reveal Timer** | `src/config.js` | `PS_REVEAL_DATE` |
+| **Selection Criteria Auto-Hide Date** | `src/config.js` | `SELECTION_CRITERIA_END_DATE` |
+| **Registration Closing Reminder Window** | `src/config.js` | `REGISTRATION_CLOSE_DATE`, `REGISTRATION_CLOSING_DAYS` |
 | **Google Form & Instagram Links** | `src/config.js` | `REGISTER_GOOGLE_FORM_URL`, `SELECT_PS_GOOGLE_FORM_URL`, `INSTAGRAM_URL` |
 | **Problem Statements PDF** | `src/assets/pdfs/ps.pdf` | Replace `ps.pdf` directly (wired via `PS_PDF_URL`) |
 | **Become a Sponsor Brochure PDF** | `src/assets/pdfs/sponsor.pdf` | Replace `sponsor.pdf` directly (wired via `SPONSOR_PDF_URL`) |
@@ -82,19 +84,24 @@ src/assets/
 
 ## 1. How to Change Event Dates & Timers (`src/config.js`)
 
-Edit `START_DATE`, `END_DATE`, and `PS_REVEAL_DATE` in `src/config.js` using IST (`+05:30`):
+Edit `START_DATE`, `END_DATE`, `PS_REVEAL_DATE`, `SELECTION_CRITERIA_END_DATE`, and the registration closing reminder settings in `src/config.js` using IST (`+05:30`):
 
 ```js
 export const START_DATE = new Date("2027-02-25T09:00:00+05:30");
 export const END_DATE = new Date("2027-02-27T12:00:00+05:30");
 export const PS_REVEAL_DATE = new Date("2027-02-25T11:45:00+05:30");
+export const SELECTION_CRITERIA_END_DATE = new Date("2027-02-20T23:59:59+05:30");
+export const REGISTRATION_CLOSE_DATE = new Date("2027-02-15T23:59:59+05:30");
+export const REGISTRATION_CLOSING_DAYS = 5;
 export const WARNING_HOURS = 24;
 ```
 
 - **> 24h left**: Clean monochrome `DAYS : HRS : MIN : SEC` countdown.
-- **<= 24h left**: Amber warning glow & badge.
+- **<= 24h left**: Amber warning glow & badge (`LESS THAN 24 HOURS LEFT TO START`).
 - **>= `END_DATE`**: Displays `Hackathon Ended — See You Next Year`.
-- **>= `PS_REVEAL_DATE`**: Unlocks the PS Reveal asteroid (`VIEW PS` PDF + `SELECT PS` Google Form).
+- **`SELECTION_CRITERIA_END_DATE`**: Automatically hides the Selection Criteria notice popup & PDF button on the Themes page after this date (or sooner once `PS_REVEAL_DATE` unlocks).
+- **`REGISTRATION_CLOSE_DATE` & `REGISTRATION_CLOSING_DAYS`**: Only during the final `REGISTRATION_CLOSING_DAYS` days before `REGISTRATION_CLOSE_DATE` (e.g. 10–15 Feb for a 5-day window), opens the **Registrations Closing Soon** reminder popup on the Home page right after the countdown — closing its `×` opens the Walkthrough prompt.
+- **>= `PS_REVEAL_DATE`**: Hides the 6 theme rocks and reveals the centered PS Asteroid (`VIEW PS` PDF + `SELECT PS` Google Form).
 
 ---
 

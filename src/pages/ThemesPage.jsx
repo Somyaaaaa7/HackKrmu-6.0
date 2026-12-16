@@ -3,7 +3,9 @@ import {
   PS_PDF_URL,
   PS_REVEAL_DATE,
   SELECT_PS_GOOGLE_FORM_URL,
+  SELECTION_CRITERIA_END_DATE,
   SELECTION_CRITERIA_PDF_URL,
+  isSelectionCriteriaActive,
 } from "../config";
 import { PixelHeading } from "../components/PixelWordmark";
 import { getPageTransition } from "../hooks/useSpaceScroll";
@@ -22,9 +24,8 @@ function getRevealTimeLeft() {
   };
 }
 
-function PsRocksOverlay({ psRef }) {
+function PsRocksOverlay({ psRef, showCriteria }) {
   const tagRef = useRef(null);
-  const tagLRef = useRef(null);
   const tagARef = useRef(null);
   const flashRef = useRef(null);
   const rockLinkRefs = useRef([]);
@@ -47,7 +48,6 @@ function PsRocksOverlay({ psRef }) {
 
     ctrl.dom = {
       tag: tagRef.current,
-      tagL: tagLRef.current,
       tagA: tagARef.current,
       labels: rockLinkRefs.current,
     };
@@ -109,8 +109,11 @@ function PsRocksOverlay({ psRef }) {
 
       {/* Label projected over the single big PS reveal asteroid */}
       <div ref={tagRef} className="ps3d-big-tag" aria-live="polite">
-        <div ref={tagLRef} className="ps3d-big-sub">PROBLEM STATEMENTS</div>
-        <div ref={tagARef} className="ps3d-big-main">REVEAL PROBLEM STATEMENT</div>
+        <div ref={tagARef} className="ps3d-big-main">
+          REVEAL
+          <br />
+          PROBLEM STATEMENT
+        </div>
       </div>
 
       {/* 2 Medium Clickable Rocks after 6-click break */}
@@ -152,14 +155,16 @@ function PsRocksOverlay({ psRef }) {
         </p>
       ) : (
         <div className="ps3d-bottom-actions">
-          <a
-            href={SELECTION_CRITERIA_PDF_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ps3d-criteria-btn"
-          >
-            SELECTION CRITERIA PDF &#8599;
-          </a>
+          {showCriteria && (
+            <a
+              href={SELECTION_CRITERIA_PDF_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ps3d-criteria-btn"
+            >
+              SELECTION CRITERIA PDF &#8599;
+            </a>
+          )}
           <button type="button" className="ps3d-replay" onClick={triggerReplay}>
             Replay
           </button>
@@ -171,12 +176,17 @@ function PsRocksOverlay({ psRef }) {
 
 export default function ThemesPage({ progress = 0, totalPages = 10, psRef, themeRef }) {
   const [timeLeft, setTimeLeft] = useState(getRevealTimeLeft);
+  const [criteriaActive, setCriteriaActive] = useState(() => isSelectionCriteriaActive());
 
   useEffect(() => {
-    if (Date.now() >= PS_REVEAL_DATE.getTime()) return undefined;
-    const id = setInterval(() => {
+    const syncTimers = () => {
       setTimeLeft(getRevealTimeLeft());
-    }, 1000);
+      setCriteriaActive(isSelectionCriteriaActive());
+    };
+    const needRevealTick = Date.now() < PS_REVEAL_DATE.getTime();
+    const needCriteriaTick = Date.now() < SELECTION_CRITERIA_END_DATE.getTime();
+    if (!needRevealTick && !needCriteriaTick) return undefined;
+    const id = setInterval(syncTimers, 1000);
     return () => clearInterval(id);
   }, []);
 
@@ -189,6 +199,7 @@ export default function ThemesPage({ progress = 0, totalPages = 10, psRef, theme
   const isVisible = absDelta < 0.78;
   const isLanded = absDelta < 0.35;
   const isRevealed = timeLeft.total <= 0;
+  const showCriteria = criteriaActive && !isRevealed;
   const [criteriaToastOpen, setCriteriaToastOpen] = useState(false);
   const toastShownForVisitRef = useRef(false);
 
@@ -200,6 +211,14 @@ export default function ThemesPage({ progress = 0, totalPages = 10, psRef, theme
   }, [themeRef]);
 
   useEffect(() => {
+    if (!showCriteria) {
+      toastShownForVisitRef.current = false;
+      setCriteriaToastOpen(false);
+      if (themeRef?.current) {
+        themeRef.current.noticeOpen = false;
+      }
+      return;
+    }
     if (isLanded) {
       if (!toastShownForVisitRef.current) {
         toastShownForVisitRef.current = true;
@@ -215,7 +234,7 @@ export default function ThemesPage({ progress = 0, totalPages = 10, psRef, theme
         themeRef.current.noticeOpen = false;
       }
     }
-  }, [isLanded, themeRef]);
+  }, [isLanded, showCriteria, themeRef]);
 
   useEffect(() => {
     const ctrl = themeRef?.current;
@@ -223,9 +242,9 @@ export default function ThemesPage({ progress = 0, totalPages = 10, psRef, theme
     ctrl.active = isVisible;
     ctrl.delta = delta;
     ctrl.isRevealed = isRevealed;
-    ctrl.noticeOpen = criteriaToastOpen;
+    ctrl.noticeOpen = showCriteria && criteriaToastOpen;
     ctrl.closeNotice = closeCriteriaNotice;
-  }, [themeRef, isVisible, delta, isRevealed, criteriaToastOpen, closeCriteriaNotice]);
+  }, [themeRef, isVisible, delta, isRevealed, showCriteria, criteriaToastOpen, closeCriteriaNotice]);
 
   if (!isVisible) {
     return null;
@@ -269,21 +288,23 @@ export default function ThemesPage({ progress = 0, totalPages = 10, psRef, theme
               <span>{timeLeft.sec}</span>
             </div>
 
-            <a
-              href={SELECTION_CRITERIA_PDF_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ps-criteria-btn"
-            >
-              SELECTION CRITERIA PDF &#8599;
-            </a>
+            {showCriteria && (
+              <a
+                href={SELECTION_CRITERIA_PDF_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ps-criteria-btn"
+              >
+                SELECTION CRITERIA PDF &#8599;
+              </a>
+            )}
           </div>
         ) : (
-          <PsRocksOverlay psRef={psRef} />
+          <PsRocksOverlay psRef={psRef} showCriteria={showCriteria} />
         )}
       </div>
 
-      {criteriaToastOpen && (
+      {showCriteria && criteriaToastOpen && (
         <div className="themes-toast" role="dialog" aria-label="Selection criteria notice">
           <span className="corner-tick tl" aria-hidden="true" />
           <span className="corner-tick tr" aria-hidden="true" />

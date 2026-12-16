@@ -4,6 +4,7 @@ import RocketRail from "./components/RocketRail";
 import IntroCountdown from "./components/IntroCountdown";
 import LandscapeWarning, { isPortraitPhone } from "./components/LandscapeWarning";
 import SiteWalkthrough from "./components/SiteWalkthrough";
+import RegistrationClosingPopup from "./components/RegistrationClosingPopup";
 import HomePage from "./pages/HomePage";
 import AboutPage from "./pages/AboutPage";
 import SponsorsPage from "./pages/SponsorsPage";
@@ -14,7 +15,7 @@ import PrizesPage from "./pages/PrizesPage";
 import TeamPage from "./pages/TeamPage";
 import FaqPage from "./pages/FaqPage";
 import VenuePage from "./pages/VenuePage";
-import { PAGES } from "./config";
+import { PAGES, isRegistrationClosingSoon } from "./config";
 import { useSpaceScroll } from "./hooks/useSpaceScroll";
 
 export default function App() {
@@ -30,6 +31,9 @@ export default function App() {
   const [readyToStart, setReadyToStart] = useState(() => !isPortraitPhone());
   const [introDone, setIntroDone] = useState(false);
   const [venueOpaque, setVenueOpaque] = useState(false);
+  const [closingReminderDismissed, setClosingReminderDismissed] = useState(false);
+  const closingReminderActive =
+    readyToStart && introDone && !closingReminderDismissed && isRegistrationClosingSoon();
 
   useEffect(() => {
     const syncOrientation = () => {
@@ -109,7 +113,7 @@ export default function App() {
         />
 
         <SiteWalkthrough
-          enabled={readyToStart && introDone}
+          enabled={readyToStart && introDone && !closingReminderActive}
           activeIndex={activeIndex}
           jumpToPage={jumpToPage}
           manualInterruptRef={manualInterruptRef}
@@ -125,6 +129,10 @@ export default function App() {
         <span className="corner-mark" aria-hidden="true">(SS)</span>
 
         {readyToStart && !introDone && <IntroCountdown onDone={() => setIntroDone(true)} />}
+
+        {closingReminderActive && (
+          <RegistrationClosingPopup onClose={() => setClosingReminderDismissed(true)} />
+        )}
       </SpaceBackground>
 
       {!readyToStart && (

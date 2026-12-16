@@ -80,10 +80,35 @@ export const START_DATE = new Date("2027-02-25T09:00:00+05:30");
 export const END_DATE = new Date("2027-02-27T12:00:00+05:30");
 
 // Problem Statements reveal date/time (set to a past date to preview revealed buttons)
-export const PS_REVEAL_DATE = new Date("2027-02-25T11:45:00+05:30");
+export const PS_REVEAL_DATE = new Date("2027-02-25T09:00:00+05:30");
+
+// Selection Criteria auto-hide date/time (hides Selection Criteria notice & PDF on Themes after 20 Feb 2027,
+// or automatically once PS_REVEAL_DATE unlocks)
+export const SELECTION_CRITERIA_END_DATE = new Date("2027-02-20T23:59:59+05:30");
+
+// Registration closing date & reminder window on Home page ("Registrations Closing Soon" popup)
+// Popup appears ONLY during the final REGISTRATION_CLOSING_DAYS days before REGISTRATION_CLOSE_DATE
+// Example: Close = 15 Feb 2027 & Days = 5  ==>  active 10 Feb – 15 Feb 2027; after closing ×, Walkthrough opens
+export const REGISTRATION_CLOSE_DATE = new Date("2027-02-15T23:59:59+05:30");
+export const REGISTRATION_CLOSING_DAYS = 5;
 
 // Slight warning activates when <= 24 hours remain
 export const WARNING_HOURS = 24;
+
+export function isSelectionCriteriaActive(nowMs = Date.now()) {
+  return (
+    nowMs < SELECTION_CRITERIA_END_DATE.getTime() &&
+    nowMs < PS_REVEAL_DATE.getTime()
+  );
+}
+
+export function isRegistrationClosingSoon(nowMs = Date.now()) {
+  const closeMs = REGISTRATION_CLOSE_DATE.getTime();
+  const days = Math.max(0, Number(REGISTRATION_CLOSING_DAYS) || 0);
+  if (days <= 0) return false;
+  const windowStartMs = closeMs - days * 24 * 60 * 60 * 1000;
+  return nowMs >= windowStartMs && nowMs <= closeMs;
+}
 
 /* =================================================
 🔴 CHANGE GOOGLE FORMS & PDFs HERE

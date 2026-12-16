@@ -194,20 +194,13 @@ function Rocks({ scroll, idleRef, prizeRef, psRef, themeRef, galleryRef, faqRef 
       const px = d.x * sp;
       const py = d.y * (1 + (sp - 1) * 0.5);
 
-      if (prizeActive) {
+      if (prizeActive || psActive) {
         const dist = Math.max(2, 10 - zz);
         const inCenter =
           (Math.abs(px) / dist < 0.27 && Math.abs(py) / dist < 0.28) ||
           (zz > -7 && Math.abs(px) < 7.6 && Math.abs(py) < 3.5);
         m.visible = !inCenter;
         if (inCenter) return;
-      } else if (psActive) {
-        const dist = Math.max(2, 10 - zz);
-        const blocksPs =
-          (Math.abs(px) / dist < 0.34 && py / dist < 0.08) ||
-          (zz > -7 && Math.abs(px) < 6.8 && py < 0.8);
-        m.visible = !blocksPs;
-        if (blocksPs) return;
       } else if (themeActive) {
         const dist = Math.max(2, 10 - zz);
         const keepEdge = zz < -20 && Math.abs(px) / dist > 0.78;
@@ -820,11 +813,11 @@ function PrizeAsteroidRig({ scroll, prizeRef }) {
 }
 
 const PS_TARGETS = [
-  { x: -3.35, y: -2.05, z: 0.25, s: 1.56 },
-  { x: 3.35, y: -2.05, z: 0.25, s: 1.56 },
+  { x: -3.75, y: -0.45, z: 0.35, s: 2.18 },
+  { x: 3.75, y: -0.45, z: 0.35, s: 2.18 },
 ];
-const PS_BIG_SCALE = [2.25, 2.02, 2.2];
-const PS_BURST_COUNT = 65;
+const PS_BIG_SCALE = [3.95, 3.25, 3.55];
+const PS_BURST_COUNT = 75;
 
 function PsAsteroidRig({ scroll, psRef }) {
   const { camera } = useThree();
@@ -918,7 +911,7 @@ function PsAsteroidRig({ scroll, psRef }) {
 
     const onMove = (e) => {
       const ctrl = psRef?.current;
-      if (!ctrl || !ctrl.active || !ctrl.broken || e.target?.closest?.(".themes-grid, .rocket-rail, .ps3d-replay")) {
+      if (!ctrl || !ctrl.active || !ctrl.broken || e.target?.closest?.(".themes-grid, .rocket-rail, .ps3d-replay, .ps3d-criteria-btn, .themes-toast")) {
         hoverFragRef.current = -1;
         return;
       }
@@ -941,7 +934,7 @@ function PsAsteroidRig({ scroll, psRef }) {
       }
       const moved = Math.abs(e.clientX - downPos[0]) + Math.abs(e.clientY - downPos[1]);
       downPos = null;
-      if (moved > 8 || e.target?.closest?.(".ps3d-rock-link, .themes-grid, .rocket-rail, .ps3d-replay")) return;
+      if (moved > 8 || e.target?.closest?.(".ps3d-rock-link, .themes-grid, .rocket-rail, .ps3d-replay, .ps3d-criteria-btn, .themes-toast")) return;
       const idx = pick(e);
       if (idx >= 0) ctrl.onSelectRock?.(idx);
     };
@@ -993,11 +986,15 @@ function PsAsteroidRig({ scroll, psRef }) {
       ctrl.broken = false;
       ctrl.shake = 0;
 
+      // Center camera immediately when PS reveal takes over center stage
+      camera.position.x = 0;
+      camera.position.y = 0;
+
       if (plRef.current) plRef.current.intensity = 1.4;
       if (bigRef.current) {
         bigRef.current.visible = true;
-        bigRef.current.position.set(0, -2.05, -110);
-        bigRef.current.rotation.set(0.25, 0, 0);
+        bigRef.current.position.set(0, -0.58, -110);
+        bigRef.current.rotation.set(0.28, 0, 0);
       }
       bigMat.emissiveIntensity = 0;
       fragRefs.current.forEach((f) => f && (f.visible = false));
@@ -1028,8 +1025,9 @@ function PsAsteroidRig({ scroll, psRef }) {
       }
 
       if (st.ph === 0) {
-        st.a = Math.min(1, st.a + dt / 1.7);
+        st.a = Math.min(1, st.a + dt / 2.1);
         const ez = 1 - Math.pow(1 - st.a, 3);
+        if (scroll?.current) scroll.current.target += dt * 1500 * (1 - st.a);
         if (st.a >= 1) {
           st.ph = 1;
           st.t = 0;
@@ -1042,19 +1040,19 @@ function PsAsteroidRig({ scroll, psRef }) {
       const ez = st.t;
       st.hitPulse *= Math.exp(-8 * dt);
 
-      const amp = ratio * ratio * 0.12 + st.hitPulse * 0.07;
+      const amp = ratio * ratio * 0.14 + st.hitPulse * 0.08;
       const es = sf * (1 + ratio * 0.08 + st.hitPulse * 0.05);
-      if (ratio > 0.25) ctrl.shake = Math.max(ctrl.shake || 0, ratio * ratio * 0.25);
-      if (plRef.current) plRef.current.intensity = 1.4 + ratio * ratio * 8.5 + st.hitPulse * 3;
+      if (ratio > 0.25) ctrl.shake = Math.max(ctrl.shake || 0, ratio * ratio * 0.28);
+      if (plRef.current) plRef.current.intensity = 1.4 + ratio * ratio * 9.5 + st.hitPulse * 3;
 
       if (bigRef.current) {
         bigRef.current.scale.set(PS_BIG_SCALE[0] * es, PS_BIG_SCALE[1] * es, PS_BIG_SCALE[2] * es);
-        bigRef.current.rotation.y += dt * (0.12 * (1 - 0.5 * ez) + ratio * 0.45 + st.hitPulse * 1.3);
-        bigRef.current.rotation.x += dt * (0.05 + st.hitPulse * 0.45);
+        bigRef.current.rotation.y += dt * (0.1 * (1 - 0.5 * ez) + ratio * 0.45 + st.hitPulse * 1.4);
+        bigRef.current.rotation.x += dt * (0.05 + st.hitPulse * 0.5);
         bigRef.current.position.set(
           (Math.random() - 0.5) * amp,
-          -2.05 * ez + (Math.random() - 0.5) * amp,
-          lerp(-110, 0.2, ez) - st.hitPulse * 0.55 + (Math.random() - 0.5) * amp
+          -0.58 * ez + (Math.random() - 0.5) * amp,
+          lerp(-110, 0, ez) - st.hitPulse * 0.6 + (Math.random() - 0.5) * amp
         );
       }
       bigMat.emissiveIntensity = (ratio * ratio * 2.8 + st.hitPulse * 1.2) * (0.82 + 0.18 * Math.sin(t * 36));
@@ -1064,12 +1062,12 @@ function PsAsteroidRig({ scroll, psRef }) {
         const H0 = window.innerHeight;
         burstData.proj.copy(bigRef.current.position).project(camera);
         const dd = camera.position.distanceTo(bigRef.current.position);
-        const rp = ((0.72 * PS_BIG_SCALE[0] * es) / (dd * Math.tan((camera.fov * Math.PI) / 360))) * (H0 / 2);
+        const rp = ((0.74 * PS_BIG_SCALE[0] * es) / (dd * Math.tan((camera.fov * Math.PI) / 360))) * (H0 / 2);
         ctrl.dom.tag.style.left = `${(burstData.proj.x * 0.5 + 0.5) * W0}px`;
         ctrl.dom.tag.style.top = `${(-burstData.proj.y * 0.5 + 0.5) * H0}px`;
+        ctrl.dom.tag.style.maxWidth = `${Math.max(120, Math.round(rp * 1.58))}px`;
         ctrl.dom.tag.style.opacity = String(Math.max(0, Math.min(1, (st.a - 0.25) / 0.4)));
-        if (ctrl.dom.tagL) ctrl.dom.tagL.style.fontSize = `${Math.max(7, Math.min(15, rp * 0.12))}px`;
-        if (ctrl.dom.tagA) ctrl.dom.tagA.style.fontSize = `${Math.max(11, Math.min(24, rp * 0.18))}px`;
+        if (ctrl.dom.tagA) ctrl.dom.tagA.style.fontSize = `${Math.max(9, Math.min(22, rp * 0.105))}px`;
       }
 
       if (clicks >= 6) {
@@ -1080,7 +1078,7 @@ function PsAsteroidRig({ scroll, psRef }) {
         if (plRef.current) plRef.current.intensity = 1.4;
         if (bigRef.current) bigRef.current.visible = false;
         if (ringRef.current) {
-          ringRef.current.position.set(0, -2.05, 0.2);
+          ringRef.current.position.set(0, -0.58, 0.2);
           ringRef.current.visible = true;
         }
         if (burstRef.current) burstRef.current.visible = true;
@@ -1090,7 +1088,7 @@ function PsAsteroidRig({ scroll, psRef }) {
           f.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
         });
         for (let i = 0; i < PS_BURST_COUNT; i++) {
-          burstData.dp[i].set((Math.random() - 0.5) * 1.2, -2.05 + (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2);
+          burstData.dp[i].set((Math.random() - 0.5) * 1.2, -0.58 + (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2);
           burstData.dv[i]
             .set(Math.random() - 0.5, Math.random() - 0.5, Math.random() * 0.6 - 0.1)
             .normalize()
@@ -1129,7 +1127,7 @@ function PsAsteroidRig({ scroll, psRef }) {
           const H = window.innerHeight;
           burstData.proj.copy(f.position).project(camera);
           const rp = ((0.72 * f.scale.x) / (camera.position.distanceTo(f.position) * Math.tan((camera.fov * Math.PI) / 360))) * (H / 2);
-          lab.style.fontSize = `${Math.max(10, Math.min(22, rp * 0.2))}px`;
+          lab.style.fontSize = `${Math.max(9, Math.min(19, rp * 0.145))}px`;
           lab.style.left = `${(burstData.proj.x * 0.5 + 0.5) * W}px`;
           lab.style.top = `${(-burstData.proj.y * 0.5 + 0.5) * H}px`;
         }
@@ -1746,7 +1744,7 @@ function ThemeRocksRig({ themeRef }) {
     const ctrl = themeRef?.current;
     if (!groupRef.current) return;
 
-    if (!ctrl || !ctrl.active) {
+    if (!ctrl || !ctrl.active || ctrl.isRevealed) {
       groupRef.current.visible = false;
       hoverIdxRef.current = -1;
       return;

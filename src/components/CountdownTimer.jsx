@@ -32,7 +32,7 @@ function resolveTimerState(nowMs) {
     const isWarning = remaining <= warnMs;
     return {
       phase: isWarning ? "warning" : "normal",
-      statusText: isWarning ? "LESS THAN 24 HOURS LEFT TO LAUNCH" : null,
+      statusText: isWarning ? "LESS THAN 24 HOURS LEFT TO START" : null,
       parts: splitDuration(remaining),
     };
   }
@@ -69,7 +69,6 @@ export default function CountdownTimer({ onEndedChange }) {
         <span className="cd-tick tr" aria-hidden="true" />
         <span className="cd-tick bl" aria-hidden="true" />
         <span className="cd-tick br" aria-hidden="true" />
-        <span className="cd-ended-kicker">{"{ 25TH – 27TH FEB 2027 }"}</span>
         <p className="cd-ended-title">Hackathon Ended — See You Next Year</p>
       </div>
     );
