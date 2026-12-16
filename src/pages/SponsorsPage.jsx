@@ -343,12 +343,11 @@ export default function SponsorsPage({ progress = 0, totalPages = 10 }) {
 
         <SponsorsOrbitStage />
 
-        <div className="sponsors-footer">
-          <a
-            href={SPONSORS_CTA_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="sponsor-cta-btn"
+        <div className="partner-deck-wrap">
+          <button
+            type="button"
+            className="partner-deck-pill"
+            onClick={() => window.open(SPONSORS_CTA_URL, "_blank", "noopener,noreferrer")}
           >
             <span className="corner-tick tl" aria-hidden="true" />
             <span className="corner-tick tr" aria-hidden="true" />
@@ -356,7 +355,7 @@ export default function SponsorsPage({ progress = 0, totalPages = 10 }) {
             <span className="corner-tick br" aria-hidden="true" />
             <span>Become a Sponsor</span>
             <span aria-hidden="true">&#8599;</span>
-          </a>
+          </button>
         </div>
       </div>
     </section>

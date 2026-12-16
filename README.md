@@ -35,7 +35,7 @@ Everything editable is controlled from **one file**: `src/config.js` and numbere
 | **Registration Closing Reminder Window** | `src/config.js` | `REGISTRATION_CLOSE_DATE`, `REGISTRATION_CLOSING_DAYS` |
 | **Google Form & Instagram Links** | `src/config.js` | `REGISTER_GOOGLE_FORM_URL`, `SELECT_PS_GOOGLE_FORM_URL`, `INSTAGRAM_URL` |
 | **Problem Statements PDF** | `src/assets/pdfs/ps.pdf` | Replace `ps.pdf` directly (wired via `PS_PDF_URL`) |
-| **Become a Sponsor Brochure PDF** | `src/assets/pdfs/sponsor.pdf` | Replace `sponsor.pdf` directly (wired via `SPONSOR_PDF_URL`) |
+| **Become a Sponsor Brochure PDF** | `src/assets/pdfs/brochure.pdf` | Replace `brochure.pdf` directly (wired via `SPONSOR_PDF_URL`) |
 | **Selection Criteria PDF** | `src/assets/pdfs/selection-criteria.pdf` | Replace `selection-criteria.pdf` directly (wired via `SELECTION_CRITERIA_PDF_URL`) |
 | **About Us Text, Stats & Photo** | `src/config.js` + `src/assets/about/1.jpg` | `ABOUT_INFO` + replace `1.jpg` |
 | **Sponsor Logos & Solar Orbit** | `src/assets/sponsors/` + `src/config.js` | Drop named logos (`azure.png`, `codingninjas.png`, ...) and set `logo` in `PAID_SPONSORS` / `ORBIT_SPONSORS` |
@@ -58,7 +58,7 @@ All user-replaceable photos and PDFs use simple numbered filenames:
 src/assets/
 ├── pdfs/
 │   ├── ps.pdf                  # Official Problem Statements PDF ("VIEW PS")
-│   ├── sponsor.pdf             # Sponsorship Brochure PDF ("Become a Sponsor")
+│   ├── brochure.pdf            # Sponsorship Brochure PDF ("Become a Sponsor")
 │   └── selection-criteria.pdf  # Selection Criteria PDF (Themes popup)
 ├── about/
 │   └── 1.jpg             # About Us photo
@@ -115,6 +115,6 @@ export const WARNING_HOURS = 24;
 
 ## 3. Deploying to Vercel (Exact Dev/Prod Parity)
 
-- All media, logos, PDFs (`ps.pdf`, `sponsor.pdf`), and Earth footage frames are imported cleanly inside [src/config.js](src/config.js) / Vite globs from `src/assets/` (never via unbundled `public/` or raw `/src/...` strings), so `dist/` on Vercel matches local dev 1:1.
+- All media, logos, PDFs (`ps.pdf`, `brochure.pdf`, `selection-criteria.pdf`), and Earth footage frames are imported cleanly inside [src/config.js](src/config.js) / Vite globs from `src/assets/` (never via unbundled `public/` or raw `/src/...` strings), so `dist/` on Vercel matches local dev 1:1.
 - [vercel.json](vercel.json) is included with SPA rewrites and immutable CDN cache headers (`max-age=31536000, immutable`) for Vite-hashed `/assets/*` bundles.
 - Before pushing or deploying major asset updates, run `npm run build` followed by `npm run preview` to verify the exact production bundle locally.

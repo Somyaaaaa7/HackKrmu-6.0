@@ -2,7 +2,7 @@ import aboutPhoto1 from "./assets/about/1.jpg";
 import hackKrmuLogo from "./assets/logos/HackKrmuLogo.jpeg";
 import krmuBannerLogo from "./assets/logos/krmu-banner.png";
 import psPdf from "./assets/pdfs/ps.pdf";
-import sponsorPdf from "./assets/pdfs/sponsor.pdf";
+import sponsorPdf from "./assets/pdfs/brochure.pdf";
 import selectionCriteriaPdf from "./assets/pdfs/selection-criteria.pdf";
 import teamPhoto1 from "./assets/team/1.jpg";
 import teamPhoto2 from "./assets/team/2.jpg";
@@ -113,7 +113,7 @@ export function isRegistrationClosingSoon(nowMs = Date.now()) {
 /* =================================================
 🔴 CHANGE GOOGLE FORMS & PDFs HERE
 -------------------------------------------------
-- Replace src/assets/pdfs/ps.pdf & src/assets/pdfs/sponsor.pdf anytime
+- Replace src/assets/pdfs/ps.pdf & src/assets/pdfs/brochure.pdf anytime
 ================================================= */
 
 // Registration Google Form link (Home page "Register Now" button)
@@ -130,7 +130,7 @@ export const PS_PDF_URL = psPdf;
 export const SELECT_PS_GOOGLE_FORM_URL =
   "https://docs.google.com/forms/d/e/YOUR_SELECT_PS_GOOGLE_FORM_ID/viewform";
 
-// Sponsorship Brochure PDF (src/assets/pdfs/sponsor.pdf — opens on "Become a Sponsor")
+// Sponsorship Brochure PDF (src/assets/pdfs/brochure.pdf — opens on "Become a Sponsor")
 export const SPONSOR_PDF_URL = sponsorPdf;
 
 // Selection Criteria PDF (src/assets/pdfs/selection-criteria.pdf — shown after leaving Themes)
