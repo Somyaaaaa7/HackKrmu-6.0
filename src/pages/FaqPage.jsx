@@ -6,7 +6,7 @@ import "./FaqPage.css";
 
 const pad = (n) => String(n).padStart(2, "0");
 
-export default function FaqPage({ progress = 0, totalPages = 9, faqRef }) {
+export default function FaqPage({ progress = 0, totalPages = 10, faqRef }) {
   const [selected, setSelected] = useState(-1);
 
   // Page index 8 ("FAQ'S")
@@ -72,7 +72,7 @@ export default function FaqPage({ progress = 0, totalPages = 9, faqRef }) {
         <p className="faq-hint">
           {selected < 0
             ? "(CLICK A ROCK TO READ THE ANSWER)"
-            : "(ARROW KEYS TO HOP BETWEEN ROCKS • ESC FOR OVERVIEW)"}
+            : "(ARROW KEYS TO HOP BETWEEN ROCKS • × FOR OVERVIEW)"}
         </p>
       </div>
 

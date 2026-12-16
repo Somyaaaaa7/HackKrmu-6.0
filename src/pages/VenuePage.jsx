@@ -14,16 +14,27 @@ const FRAME_URLS = Object.keys(FOOTAGE_GLOB)
   .map((k) => FOOTAGE_GLOB[k]);
 const TOTAL_FRAMES = FRAME_URLS.length || 60;
 
-// Timeline (seconds) — starts once settled cleanly onto Venue
-const TITLE_ZOOM_START = 1.0; // Giant centered "VENUE?" starts rushing past camera
-const TITLE_ZOOM_END = 2.85; // "VENUE?" has completely passed
-const EARTH_APPEAR = 2.75; // Earth sphere emerges smoothly in space
-const ROCKET_START = 2.85; // Rocket ONLY appears after flying completely through "VENUE?"
-const ROCKET_END = 6.0; // Rocket enters Earth's atmosphere
-const ZOOM_START = 4.9; // Crisp Google Earth zoom starts
-const ZOOM_END = 12.8; // Reaches campus zoom cleanly
-const CAMPUS_FADE_START = 11.9; // Overlaps smoothly with final zoom momentum into hero photo
-const CAMPUS_FADE_END = 12.85; // Seamless transition onto K.R. Mangalam University hero photo
+// Timeline (seconds) — tight pacing synced with Earth Studio's natural ease-in/out curve
+const TITLE_ZOOM_START = 0.85; // Giant centered "VENUE?" starts rushing past camera
+const TITLE_ZOOM_END = 2.45; // "VENUE?" has completely passed
+const EARTH_APPEAR = 2.35; // Earth sphere emerges smoothly in space
+const ROCKET_START = 2.45; // Rocket ONLY appears after flying completely through "VENUE?"
+const ROCKET_END = 5.1; // Rocket enters Earth's atmosphere
+const ZOOM_START = 4.3; // Smooth pixel-matched Google Earth zoom starts
+const ZOOM_END = 9.5; // Reaches campus zoom cleanly (~11.5 keyframes/sec interpolated to 60/120fps)
+const CAMPUS_FADE_START = 8.85; // Seamless overlap into campus hero photo
+const CAMPUS_FADE_END = 9.7; // Settles cleanly onto K.R. Mangalam University hero photo
+
+// Measured inter-frame optical scale factors (frame[i] -> frame[i+1]) from Google Earth Studio footage
+// so consecutive keyframes overlap pixel-for-pixel during sub-frame interpolation (zero stepping/jitter)
+const FRAME_SCALES = [
+  1.005, 1.036, 1.048, 1.060, 1.084, 1.096, 1.108, 1.120, 1.132, 1.156,
+  1.168, 1.180, 1.192, 1.204, 1.214, 1.228, 1.232, 1.240, 1.252, 1.256,
+  1.264, 1.268, 1.274, 1.280, 1.288, 1.300, 1.300, 1.300, 1.300, 1.300,
+  1.300, 1.300, 1.300, 1.300, 1.300, 1.300, 1.300, 1.300, 1.300, 1.288,
+  1.288, 1.288, 1.288, 1.276, 1.276, 1.264, 1.252, 1.252, 1.252, 1.240,
+  1.240, 1.228, 1.216, 1.216, 1.192, 1.180, 1.144, 1.108, 1.072,
+];
 
 const FRAMES_CACHE = new Map();
 const FAILED_FRAMES = new Set();
@@ -81,7 +92,7 @@ function startOrderedStream() {
   ensureCampusPhoto();
 
   let cursor = 0;
-  const concurrency = 6;
+  const concurrency = 8;
 
   const pump = () => {
     if (!streamActive) return;
@@ -163,11 +174,12 @@ function getCoverRect(imgW, imgH, boxW, boxH) {
   };
 }
 
-export default function VenuePage({ progress = 0, totalPages = 10 }) {
+export default function VenuePage({ progress = 0, totalPages = 10, onOpaqueChange }) {
   const canvasRef = useRef(null);
   const titleRef = useRef(null);
   const controlsRef = useRef(null);
-  const animRef = useRef({ started: false, simTime: 0, lastNow: 0 });
+  const animRef = useRef({ started: false, isReplaying: false, simTime: 0, lastNow: 0, opaqueReported: false });
+  const isFocusedRef = useRef(false);
 
   // Page index 9 ("Venue")
   let delta = progress - 9;
@@ -177,27 +189,48 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
   const absDelta = Math.abs(delta);
   const isVisible = absDelta < 0.78;
   const isFocused = absDelta < 0.14;
+  isFocusedRef.current = isFocused;
+  const shouldPrewarm = progress >= 2.0 || isVisible;
 
-  // Begin ordered streaming as soon as Venue enters view; start timeline ONLY once settled
+  // Pre-warm keyframes early while browsing Sponsors..FAQ; release only near Home
+  useEffect(() => {
+    if (shouldPrewarm) {
+      startOrderedStream();
+    } else if (progress < 1.2) {
+      releaseAllFrames();
+    }
+  }, [shouldPrewarm, progress]);
+
+  // Start launch timeline ONLY once settled cleanly onto Venue
   useEffect(() => {
     if (!isVisible) {
       animRef.current.started = false;
+      animRef.current.isReplaying = false;
       animRef.current.simTime = 0;
       animRef.current.lastNow = 0;
-      releaseAllFrames();
+      if (animRef.current.opaqueReported) {
+        animRef.current.opaqueReported = false;
+        onOpaqueChange?.(false);
+      }
       return;
     }
     startOrderedStream();
     if (isFocused && !animRef.current.started) {
       animRef.current.started = true;
+      animRef.current.isReplaying = false;
       animRef.current.simTime = 0;
       animRef.current.lastNow = performance.now();
     }
-  }, [isVisible, isFocused]);
+  }, [isVisible, isFocused, onOpaqueChange]);
 
   const handleReplay = () => {
     startOrderedStream();
+    if (animRef.current.opaqueReported) {
+      animRef.current.opaqueReported = false;
+      onOpaqueChange?.(false);
+    }
     animRef.current.started = true;
+    animRef.current.isReplaying = true;
     animRef.current.simTime = 0;
     animRef.current.lastNow = performance.now();
   };
@@ -215,12 +248,14 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
     let cy = 0;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       W = window.innerWidth;
       H = window.innerHeight;
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "medium";
       cx = W * 0.5;
       cy = H * 0.5;
     };
@@ -279,10 +314,10 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
         a.lastNow = now;
         const candidateT = a.simTime + dt;
 
-        // Buffer-gate during Earth zoom so frames ALWAYS play continuously without freezing or skipping
+        // Buffer-gate during Earth zoom so frames ALWAYS play continuously without skipping
         let allowAdvance = true;
         if (candidateT > ZOOM_START && a.simTime < CAMPUS_FADE_END + 1.5) {
-          const checkNorm = smoothstep(candidateT, ZOOM_START, ZOOM_END);
+          const checkNorm = clamp((candidateT - ZOOM_START) / (ZOOM_END - ZOOM_START), 0, 1);
           const checkIdx = Math.floor(checkNorm * (TOTAL_FRAMES - 1));
           const checkHi = Math.min(TOTAL_FRAMES - 1, checkIdx + 1);
           const needCampus = candidateT >= CAMPUS_FADE_START ? Boolean(CAMPUS_BMP) : true;
@@ -294,15 +329,15 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
       }
       const t = a.started ? a.simTime : 0;
 
-      // 1) Giant centered "VENUE?" holds steady dead center, then glides smoothly past camera
+      // 1) Giant centered "VENUE?" holds steady dead center (no flash-reset on focus!), then glides smoothly past camera
       if (titleRef.current) {
         if (t >= TITLE_ZOOM_END) {
           titleRef.current.style.opacity = "0";
           titleRef.current.style.visibility = "hidden";
         } else {
-          const introAlpha = a.started ? smoothstep(t, 0.0, 0.35) : 1;
+          const introAlpha = a.isReplaying ? smoothstep(t, 0.0, 0.35) : 1;
           const flyU = smoothstep(t, TITLE_ZOOM_START, TITLE_ZOOM_END);
-          const scale = 1 + (Math.pow(9.0, Math.pow(flyU, 1.45)) - 1);
+          const scale = 1 + (Math.pow(7.2, Math.pow(flyU, 1.35)) - 1);
           const fadeOut = 1 - smoothstep(t, TITLE_ZOOM_START + 0.55, TITLE_ZOOM_END);
           const alpha = introAlpha * fadeOut;
 
@@ -320,14 +355,15 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
 
       ctx.clearRect(0, 0, W, H);
 
-      const zoomNorm = smoothstep(t, ZOOM_START, ZOOM_END);
+      // Linear playback of Google Earth Studio's own built-in ease-in/out curve avoids double-easing stutter
+      const zoomNorm = clamp((t - ZOOM_START) / (ZOOM_END - ZOOM_START), 0, 1);
       const exactFrame = zoomNorm * (TOTAL_FRAMES - 1);
       const fLo = Math.floor(exactFrame);
       const fHi = Math.min(TOTAL_FRAMES - 1, fLo + 1);
       const fFrac = exactFrame - fLo;
 
-      // 2) Earth emerges after "VENUE?" clears, runs 60fps optical-interpolated Earth Studio zoom
-      const earthFadeIn = smoothstep(t, EARTH_APPEAR, EARTH_APPEAR + 1.15);
+      // 2) Earth emerges after "VENUE?" clears, runs pixel-aligned 60/120fps optical Earth Studio zoom
+      const earthFadeIn = smoothstep(t, EARTH_APPEAR, EARTH_APPEAR + 1.0);
       const imgA = getFrameBackwardOnly(fLo);
       const imgB = FRAMES_CACHE.get(fHi) || null;
       const campusMix = CAMPUS_BMP ? smoothstep(t, CAMPUS_FADE_START, CAMPUS_FADE_END) : 0;
@@ -345,11 +381,15 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
           t < ZOOM_START
             ? 0.22 + 0.78 * smoothstep(t, EARTH_APPEAR, ZOOM_START)
             : 1;
-        const expandMix = smoothstep(t, ZOOM_START + 0.12, ZOOM_START + 1.35);
+        const expandMix = smoothstep(t, ZOOM_START + 0.06, ZOOM_START + 1.0);
+        const nowOpaque = expandMix >= 0.992 && isFocusedRef.current;
+        if (nowOpaque !== animRef.current.opaqueReported) {
+          animRef.current.opaqueReported = nowOpaque;
+          onOpaqueChange?.(nowOpaque);
+        }
         const globeX = trueGlobeCx * (1 - expandMix) + cx * expandMix;
         const globeY = trueGlobeCy * (1 - expandMix) + cy * expandMix;
         const maxRadius = Math.hypot(W, H) * 0.65;
-        const clipR = baseGlobeR * preScale * (1 - expandMix) + maxRadius * expandMix;
 
         if (expandMix < 0.98) {
           const scaledCenterX = cx + (globeX - cx) * preScale;
@@ -387,9 +427,9 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
         }
 
         const earthOpacity = earthFadeIn * (1 - campusMix);
-        // Smooth sub-frame optical scale interpolation across 60 keyframes
-        const opticalZoomSpan = expandMix > 0.35 ? 0.055 : 0;
-        const scaleA = 1 + fFrac * opticalZoomSpan;
+        // True exponential optical zoom aligned with each keyframe pair (FRAME_SCALES[fLo])
+        const stepScale = FRAME_SCALES[fLo] ?? 1.05;
+        const scaleA = Math.pow(stepScale, fFrac);
         ctx.save();
         if (scaleA > 1.0001) {
           ctx.translate(cx, cy);
@@ -400,10 +440,10 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
         ctx.drawImage(imgA, rect.dx, rect.dy, rect.dw, rect.dh);
         ctx.restore();
 
-        if (imgB && imgB !== imgA && fFrac > 0.015) {
-          const scaleB = 1 - (1 - fFrac) * opticalZoomSpan;
+        if (imgB && imgB !== imgA && fFrac > 0.01) {
+          const scaleB = scaleA / stepScale;
           ctx.save();
-          if (scaleB < 0.9999) {
+          if (Math.abs(scaleB - 1) > 0.0001) {
             ctx.translate(cx, cy);
             ctx.scale(scaleB, scaleB);
             ctx.translate(-cx, -cy);
@@ -434,23 +474,6 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
         ctx.restore();
       }
 
-      // Soft radial vignette
-      const viewAlpha = smoothstep(t, ZOOM_START + 0.3, ZOOM_START + 1.5) * 0.5;
-      if (viewAlpha > 0.01) {
-        const edge = ctx.createRadialGradient(
-          cx,
-          cy,
-          Math.min(W, H) * 0.32,
-          cx,
-          cy,
-          Math.max(W, H) * 0.78
-        );
-        edge.addColorStop(0, "rgba(0, 0, 0, 0)");
-        edge.addColorStop(1, `rgba(4, 4, 6, ${viewAlpha})`);
-        ctx.fillStyle = edge;
-        ctx.fillRect(0, 0, W, H);
-      }
-
       // 4) Rocket appears ONLY AFTER "VENUE?" passes through, then blasts straight toward Earth
       if (t >= ROCKET_START && t < ROCKET_END) {
         const flyP = clamp((t - ROCKET_START) / (ROCKET_END - ROCKET_START), 0, 1);
@@ -474,7 +497,7 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
       cv.width = 1;
       cv.height = 1;
     };
-  }, [isVisible]);
+  }, [isVisible, onOpaqueChange]);
 
   if (!isVisible) {
     return null;
@@ -488,7 +511,7 @@ export default function VenuePage({ progress = 0, totalPages = 10 }) {
       aria-label="Venue"
       style={
         transition
-          ? { opacity: transition.opacity }
+          ? { opacity: transition.opacity, transform: transition.transform }
           : undefined
       }
     >

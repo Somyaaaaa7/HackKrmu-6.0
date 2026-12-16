@@ -58,8 +58,8 @@
 }
 
 .pz-pool-a {
-  font-family: "Pixelify Sans", "Aldrich", "Courier New", monospace;
-  font-weight: 600;
+  font-family: "Silkscreen", "Aldrich", "JetBrains Mono", monospace;
+  font-weight: 700;
   line-height: 1;
   color: #ffffff;
   text-shadow: 0 3px 18px rgba(0, 0, 0, 0.9), 0 0 3px #000, 0 0 30px rgba(255, 255, 255, 0.3);
@@ -110,10 +110,10 @@
 .pz-chunk b,
 .pz-chunk.big b {
   display: block;
-  font-family: "Pixelify Sans", "Aldrich", "Courier New", monospace;
-  font-weight: 600;
-  font-size: 1em;
-  line-height: 1;
+  font-family: "Silkscreen", "Aldrich", "JetBrains Mono", monospace;
+  font-weight: 700;
+  font-size: 0.86em;
+  line-height: 1.05;
   color: #ffffff;
 }
 
@@ -203,7 +203,7 @@
 .pz-replay {
   position: fixed;
   right: 76px;
-  top: 22px;
+  top: 58px;
   z-index: 6;
   font-family: "Aldrich", "JetBrains Mono", monospace;
   font-size: 11px;
@@ -269,9 +269,9 @@
   }
 
   .pz-replay {
-    top: max(10px, env(safe-area-inset-top));
-    right: 46px;
-    bottom: auto;
+    top: auto;
+    right: 40px;
+    bottom: max(10px, env(safe-area-inset-bottom));
     padding: 5px 12px;
     font-size: 9.5px;
   }

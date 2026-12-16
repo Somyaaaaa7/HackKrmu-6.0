@@ -55,25 +55,34 @@ export default function SiteWalkthrough({
   // Show centered modal prompt once opening countdown finishes
   useEffect(() => {
     if (!enabled) return undefined;
-    const id = setTimeout(() => setPromptVisible(true), 360);
+    const id = setTimeout(() => setPromptVisible(true), 120);
     return () => clearTimeout(id);
   }, [enabled]);
 
-  // Manual wheel/touch/RocketRail cancels active auto-glide (not when paused or during interactive Gallery/Prizes)
+  // Clicking a RocketRail waypoint while running jumps Walkthrough directly to that step (never stops/hides UI).
+  // Manual wheel/touch pauses briefly only while user scrolls manually without hiding the control bar.
   useEffect(() => {
     if (manualInterruptRef) {
       manualInterruptRef.current = () => {
         if (running && !pausedRef.current && phaseMode === "auto") {
-          stopWalkthrough();
+          pausedRef.current = true;
+          setPaused(true);
         }
       };
     }
     if (onRailNavigateRef) {
-      onRailNavigateRef.current = () => {
-        if (running) stopWalkthrough();
+      onRailNavigateRef.current = (idx) => {
+        if (!running) return false;
+        const target = Math.max(0, Math.min(PAGES.length - 1, Number(idx) || 0));
+        pausedRef.current = false;
+        setPaused(false);
+        continueSignalRef.current += 1;
+        nextOverrideRef.current = target;
+        signalRef.current += 1;
+        return true;
       };
     }
-  }, [manualInterruptRef, onRailNavigateRef, phaseMode, running, stopWalkthrough]);
+  }, [manualInterruptRef, onRailNavigateRef, phaseMode, running]);
 
   useEffect(() => () => {
     runIdRef.current += 1;
@@ -278,17 +287,17 @@ export default function SiteWalkthrough({
         // Hold so viewer sees 3rd -> 2nd -> 1st prize rocks & 5 Track Prizes clearly
         await waitStep(5600, token);
       },
-      // 7: Our Team (Slow showcase through CONVENORS & every Team card cleanly)
+      // 7: Our Team (Slow showcase through CONVENORS -> Co-Convenor -> Organising Team 2x2)
       async (token) => {
         if ((await glideTo(7, 1650, token)) !== "ok") return;
-        if ((await waitStep(1600, token)) !== "ok") return;
+        if ((await waitStep(1750, token)) !== "ok") return;
         const total = teamRef?.current?.count || 0;
         for (let s = 1; s < total; s++) {
           if (runIdRef.current !== myRunId || signalRef.current !== token) return;
           teamRef?.current?.stepTo?.(s);
-          if ((await waitStep(2050, token)) !== "ok") return;
+          if ((await waitStep(2500, token)) !== "ok") return;
         }
-        await waitStep(1200, token);
+        await waitStep(1400, token);
       },
       // 8: FAQ'S (Show the floating FAQ asteroid field clearly before final landing at Venue)
       async (token) => {
@@ -299,7 +308,7 @@ export default function SiteWalkthrough({
       async (token) => {
         if ((await glideTo(9, 1650, token)) !== "ok") return;
         setPhaseMode("done");
-        await waitStep(14500, token, true);
+        await waitStep(12000, token, true);
       },
     ];
 
@@ -379,61 +388,70 @@ export default function SiteWalkthrough({
       )}
 
       {running && (
-        <div
-          className={`wt-bar ${paused || phaseMode === "gallery-wait" || phaseMode === "prizes-wait" ? "is-interactive" : ""}`}
-          role="region"
-          aria-label="Walkthrough controls"
-        >
-          <span
-            className={`wt-dot ${paused || phaseMode === "gallery-wait" || phaseMode === "prizes-wait" ? "is-paused" : ""}`}
-            aria-hidden="true"
-          />
-          <span className="wt-status">{statusText}</span>
+        <>
+          <div
+            className={`wt-bar wt-bar--left ${paused || phaseMode === "gallery-wait" || phaseMode === "prizes-wait" ? "is-interactive" : ""}`}
+            role="region"
+            aria-label="Walkthrough playback controls"
+          >
+            <span
+              className={`wt-dot ${paused || phaseMode === "gallery-wait" || phaseMode === "prizes-wait" ? "is-paused" : ""}`}
+              aria-hidden="true"
+            />
+            <span className="wt-status">{statusText}</span>
 
-          <div className="wt-bar-btns">
-            <button
-              type="button"
-              className="wt-ctl"
-              onClick={handlePrevPage}
-              disabled={stepIdx <= 0}
-              title="Go back to previous page and pause to read"
-            >
-              &larr; Prev
-            </button>
-
-            {phaseMode === "gallery-wait" ? (
-              <button type="button" className="wt-next-btn" onClick={handleContinueOrSkip}>
-                Next &rarr;
+            <div className="wt-bar-btns">
+              <button
+                type="button"
+                className="wt-ctl"
+                onClick={handlePrevPage}
+                disabled={stepIdx <= 0}
+                title="Go back to previous page and pause to read"
+              >
+                &larr; Prev
               </button>
-            ) : (
-              <>
-                {(phaseMode === "auto" || paused) && (
+
+              {phaseMode === "gallery-wait" ? (
+                <button type="button" className="wt-next-btn" onClick={handleContinueOrSkip}>
+                  Next &rarr;
+                </button>
+              ) : (
+                (phaseMode === "auto" || paused) && (
                   <button
                     type="button"
                     className={paused ? "wt-next-btn" : "wt-ctl"}
                     onClick={handleTogglePauseResume}
                   >
-                    {paused ? "Resume Walkthrough" : "Pause"}
+                    {paused ? "Resume" : "Pause"}
                   </button>
-                )}
-                {phaseMode !== "done" && (
-                  <button
-                    type="button"
-                    className="wt-ctl"
-                    onClick={handleContinueOrSkip}
-                    title="Skip to next section"
-                  >
-                    Skip &rarr;
-                  </button>
-                )}
-              </>
-            )}
-
-            <button type="button" className="wt-stop" onClick={handleAskStop}>
-              Stop
-            </button>
+                )
+              )}
+            </div>
           </div>
-        </div>
+
+          <div
+            className={`wt-bar wt-bar--right ${paused || phaseMode === "gallery-wait" || phaseMode === "prizes-wait" ? "is-interactive" : ""}`}
+            role="region"
+            aria-label="Walkthrough navigation controls"
+          >
+            <div className="wt-bar-btns">
+              {phaseMode !== "gallery-wait" && phaseMode !== "done" && (
+                <button
+                  type="button"
+                  className="wt-ctl"
+                  onClick={handleContinueOrSkip}
+                  title="Skip to next section"
+                >
+                  Skip &rarr;
+                </button>
+              )}
+
+              <button type="button" className="wt-stop" onClick={handleAskStop}>
+                Stop
+              </button>
+            </div>
+          </div>
+        </>
       )}
 
       {running && confirmStopOpen && (

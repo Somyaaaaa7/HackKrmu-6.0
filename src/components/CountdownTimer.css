@@ -156,6 +156,21 @@
   letter-spacing: -0.01em;
 }
 
+@media (max-height: 410px) {
+  .cd-box {
+    min-width: 42px;
+    padding: 4px 8px;
+  }
+
+  .cd-value {
+    font-size: 0.95rem;
+  }
+
+  .cd-sep {
+    top: 4px;
+  }
+}
+
 @media (max-height: 520px) {
   .cd-box {
     min-width: 48px;

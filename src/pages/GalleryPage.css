@@ -93,44 +93,26 @@
   border-color: #ffffff;
 }
 
-@media (max-width: 640px) {
-  .gl-head {
-    top: max(48px, env(safe-area-inset-top));
-  }
-
-  .gl-hint {
-    bottom: max(16px, env(safe-area-inset-bottom));
-    font-size: 9.5px;
-    letter-spacing: 0.14em;
-    padding: 0 34px;
-  }
-
-  .gl-panel {
-    left: 14px;
-    bottom: max(16px, env(safe-area-inset-bottom));
-    padding: 8px 10px;
-  }
-}
-
-@media (max-height: 520px) {
+@media (max-width: 640px), (max-height: 540px) {
   .gl-head {
     top: max(10px, env(safe-area-inset-top));
   }
 
   .gl-hint {
     bottom: max(10px, env(safe-area-inset-bottom));
-    font-size: 9.5px;
+    font-size: 9px;
     letter-spacing: 0.14em;
+    padding: 0 42px;
   }
 
   .gl-panel {
-    left: 16px;
+    left: max(12px, env(safe-area-inset-left));
     bottom: max(10px, env(safe-area-inset-bottom));
     padding: 6px 8px;
   }
 
   .gl-row button {
     padding: 6px 10px;
-    font-size: 10.5px;
+    font-size: 10px;
   }
 }

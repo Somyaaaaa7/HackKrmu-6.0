@@ -56,7 +56,7 @@ export default function HomePage({ progress = 0, totalPages = 8 }) {
           <p className="home-meta-line">
             <span className="home-meta-dot" aria-hidden="true" />
             <span>{EVENT_INFO.datesLabel}</span>
-            <span aria-hidden="true">&bull;</span>
+            <span className="home-meta-dot" aria-hidden="true" />
             <span>{EVENT_INFO.venueLabel}</span>
           </p>
 

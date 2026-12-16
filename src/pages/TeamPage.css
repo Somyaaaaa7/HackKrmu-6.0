@@ -44,7 +44,7 @@
   position: fixed;
   inset: 0;
   z-index: 3;
-  perspective: 1000px;
+  perspective: 1100px;
   overflow: hidden;
   pointer-events: none;
 }
@@ -70,65 +70,114 @@
   opacity: 0.7;
 }
 
-.tm-chapter h2 {
-  margin: 0;
-  font-family: "Pixelify Sans", "Aldrich", "Courier New", monospace;
-  font-weight: 600;
-  font-size: clamp(22px, 4.6vw, 76px);
-  line-height: 1;
-  letter-spacing: clamp(0.08em, 0.18vw, 0.2em);
-  margin-right: calc(-1 * clamp(0.08em, 0.18vw, 0.2em));
-  text-transform: uppercase;
-  color: #ffffff;
-  white-space: nowrap;
-  text-shadow: 0 6px 32px rgba(0, 0, 0, 0.95), 0 0 36px rgba(255, 255, 255, 0.25);
+.tm-chapter-word {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 84vw;
 }
 
-.tm-card {
+.tm-chapter-word .pixel-heading {
+  margin: 0 auto;
+}
+
+.tm-chapter-word svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 8px 30px rgba(0, 0, 0, 0.92));
+}
+
+.tm-group {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(248px, 24vw, 370px);
-  max-width: 76vw;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.tm-group--pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(22px, 5vw, 84px);
+}
+
+.tm-group--solo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tm-group--quad {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2dvh, 22px) clamp(24px, 4.5vw, 76px);
+  align-items: stretch;
+  justify-items: center;
+}
+
+.tm-card {
+  width: clamp(220px, 22vw, 310px);
   box-sizing: border-box;
-  padding: 20px 20px 22px;
+  padding: 18px 18px 20px;
   background: #0a0a0d;
   border: 1px solid #303038;
   box-shadow: 0 0 45px rgba(255, 255, 255, 0.05), 0 30px 70px rgba(0, 0, 0, 0.92);
   text-align: center;
-  visibility: hidden;
-  will-change: transform, opacity;
+  will-change: transform;
   transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.tm-card.is-compact {
+  width: clamp(256px, 23vw, 340px);
+  min-height: clamp(256px, 34dvh, 360px);
+  padding: clamp(16px, 2dvh, 22px) 18px clamp(18px, 2.2dvh, 24px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .tm-card.is-active {
   border-color: rgba(255, 255, 255, 0.45);
-  box-shadow: 0 0 60px rgba(255, 255, 255, 0.12), 0 34px 80px rgba(0, 0, 0, 0.96);
+  box-shadow: 0 0 56px rgba(255, 255, 255, 0.12), 0 28px 70px rgba(0, 0, 0, 0.94);
 }
 
 .tm-card:hover {
   border-color: #ffffff;
-  box-shadow: 0 0 65px rgba(255, 255, 255, 0.16), 0 34px 80px rgba(0, 0, 0, 0.96);
+  box-shadow: 0 0 65px rgba(255, 255, 255, 0.16), 0 30px 74px rgba(0, 0, 0, 0.96);
 }
 
 .tm-rd {
   display: block;
-  width: 30px;
+  width: 28px;
   height: 3px;
   background: #ffffff;
-  margin: 0 auto 14px;
+  margin: 0 auto 12px;
+}
+
+.tm-card.is-compact .tm-rd {
+  width: 22px;
+  height: 2px;
+  margin-bottom: 8px;
 }
 
 .tm-ph {
   display: block;
   width: 100%;
-  height: 175px;
+  height: 162px;
   object-fit: cover;
   object-position: 50% 22%;
   filter: grayscale(1) contrast(1.08);
   border: 1px solid #3a3a42;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   transition: filter 0.45s ease;
+}
+
+.tm-card.is-compact .tm-ph {
+  height: clamp(146px, 20.5dvh, 224px);
+  margin-bottom: 14px;
 }
 
 .tm-card.is-active .tm-ph,
@@ -137,43 +186,56 @@
 }
 
 .tm-card h3 {
-  margin: 0 0 6px;
-  font-family: "Pixelify Sans", "Aldrich", "Courier New", monospace;
-  font-weight: 600;
-  font-size: clamp(18px, 1.6vw, 22px);
-  line-height: 1.15;
+  margin: 0 0 5px;
+  font-family: "Silkscreen", "Aldrich", "JetBrains Mono", monospace;
+  font-weight: 700;
+  font-size: clamp(14px, 1.3vw, 18px);
+  line-height: 1.18;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  min-height: 2.2em;
   color: #ffffff;
 }
 
+.tm-card.is-compact h3 {
+  font-size: clamp(14.5px, 1.3vw, 18px);
+}
+
 .tm-rl {
-  margin: 0 0 16px;
-  font-size: 12px;
+  margin: 0 0 12px;
+  font-size: 11.5px;
   color: #a1a1aa;
   letter-spacing: 0.06em;
+}
+
+.tm-card.is-compact .tm-rl {
+  margin-bottom: 10px;
+  font-size: clamp(10.5px, 0.9vw, 12px);
 }
 
 .tm-lk {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .tm-lk a {
-  padding: 9px 12px;
+  padding: 7px 10px;
   border: 1px solid #52525b;
   color: #ffffff;
   text-decoration: none;
-  font-family: "Pixelify Sans", "Aldrich", "Courier New", monospace;
+  font-family: "Silkscreen", "Aldrich", "JetBrains Mono", monospace;
   font-weight: 500;
-  font-size: 12px;
-  letter-spacing: 0.14em;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.tm-card.is-compact .tm-lk a {
+  padding: 6px 10px;
+  font-size: 10px;
 }
 
 .tm-lk a:hover {
@@ -185,7 +247,7 @@
 .tm-nav-wrap {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: 22px;
   transform: translateX(-50%);
   z-index: 120;
   display: flex;
@@ -221,71 +283,138 @@
 
 @media (max-width: 768px) {
   .tm-header {
-    top: max(48px, env(safe-area-inset-top));
+    top: max(12px, env(safe-area-inset-top));
   }
 
-  .tm-ph {
-    height: clamp(118px, 22dvh, 160px);
-    margin-bottom: 12px;
+  .tm-group--pair {
+    gap: 14px;
+  }
+
+  .tm-group--quad {
+    gap: 10px 12px;
   }
 
   .tm-card {
-    padding: 14px 14px 16px;
+    width: min(176px, 42vw);
+    padding: 12px 10px;
+  }
+
+  .tm-card.is-compact {
+    width: min(168px, 41vw);
+    padding: 10px;
+  }
+
+  .tm-ph {
+    height: clamp(86px, 15dvh, 118px);
+    margin-bottom: 8px;
   }
 
   .tm-nav-wrap {
-    bottom: max(16px, env(safe-area-inset-bottom));
+    bottom: max(12px, env(safe-area-inset-bottom));
   }
 }
 
-@media (max-height: 520px) {
+/* Mobile 2x2 grid calibration matching desktop center fly-through without touching header or nav */
+@media (max-width: 959px), (max-height: 540px) {
   .tm-header {
-    top: max(10px, env(safe-area-inset-top));
+    top: max(6px, env(safe-area-inset-top));
   }
 
-  .tm-chapter h2 {
-    font-size: clamp(24px, 6.2vh, 38px);
+  .tm-chapter-word .pixel-heading {
+    max-width: min(56vw, 380px);
+  }
+
+  .tm-group--pair {
+    gap: clamp(14px, 4vw, 36px);
+  }
+
+  .tm-group--quad {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    width: min(690px, calc(100vw - 66px));
   }
 
   .tm-card {
-    width: min(215px, 34vw);
-    padding: 10px 12px 12px;
+    width: clamp(188px, 26vw, 240px);
+    padding: 9px 10px 10px;
   }
 
-  .tm-rd {
-    width: 24px;
-    height: 2px;
-    margin-bottom: 8px;
+  .tm-card.is-compact {
+    width: 100%;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    grid-template-rows: auto auto auto;
+    column-gap: 12px;
+    align-items: center;
+    text-align: left;
+    padding: 9px 12px;
+  }
+
+  .tm-card .tm-rd {
+    margin-bottom: 6px;
+  }
+
+  .tm-card.is-compact .tm-rd {
+    display: none;
   }
 
   .tm-ph {
-    height: clamp(76px, 23vh, 108px);
-    margin-bottom: 8px;
+    height: clamp(74px, 22dvh, 102px);
+    margin-bottom: 6px;
+  }
+
+  .tm-card.is-compact .tm-ph {
+    grid-row: 1 / span 3;
+    grid-column: 1;
+    width: 74px;
+    height: 74px;
+    margin: 0;
   }
 
   .tm-card h3 {
-    font-size: 14px;
-    min-height: 1.7em;
-    margin-bottom: 3px;
+    font-size: 12px;
+    margin-bottom: 2px;
+  }
+
+  .tm-card.is-compact h3 {
+    grid-column: 2;
+    font-size: 13px;
+    line-height: 1.15;
+    margin: 0 0 2px;
   }
 
   .tm-rl {
-    font-size: 10px;
-    margin-bottom: 8px;
+    font-size: 9.5px;
+    margin-bottom: 6px;
   }
 
-  .tm-lk a {
-    padding: 5px 9px;
+  .tm-card.is-compact .tm-rl {
+    grid-column: 2;
     font-size: 9.5px;
+    margin: 0 0 5px;
+  }
+
+  .tm-card.is-compact .tm-lk {
+    grid-column: 2;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .tm-lk a,
+  .tm-card.is-compact .tm-lk a {
+    padding: 4px 8px;
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
   }
 
   .tm-nav-wrap {
-    bottom: max(10px, env(safe-area-inset-bottom));
+    bottom: max(6px, env(safe-area-inset-bottom));
     gap: 10px;
   }
 
   .tm-step {
-    padding: 6px 14px;
+    padding: 5px 14px;
     font-size: 12px;
   }
 }

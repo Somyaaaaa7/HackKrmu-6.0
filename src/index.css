@@ -31,9 +31,18 @@ a {
 
 /* Shared big pixel display heading — calibrated cleanly from 320px phones to 4K TVs */
 .section-pixel-heading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
   max-width: min(86vw, 960px);
   margin: 0 auto;
   user-select: none;
+}
+
+.section-pixel-heading .pixel-heading {
+  max-width: 100%;
+  margin: 0 auto;
 }
 
 .section-pixel-heading svg {
@@ -58,15 +67,22 @@ a {
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
 }
 
+@media (max-width: 640px) {
+  .section-pixel-heading {
+    width: min(62vw, 300px);
+    max-width: min(62vw, 300px);
+  }
+}
+
 @media (max-height: 520px) {
   .section-pixel-heading {
-    width: min(44vw, 270px);
-    max-width: min(44vw, 270px);
+    width: min(44vw, 280px);
+    max-width: min(44vw, 280px);
   }
 
   .corner-mark {
-    right: max(12px, env(safe-area-inset-right));
-    bottom: max(8px, env(safe-area-inset-bottom));
-    font-size: 9.5px;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(5px, env(safe-area-inset-bottom));
+    font-size: 9px;
   }
 }

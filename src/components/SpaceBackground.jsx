@@ -1231,14 +1231,14 @@ function drawFaqLabelCanvas(c, q, nLabel) {
   g.fillRect(0, 0, S, S);
 
   g.textAlign = "center";
-  const maxW = S * 0.32;
-  const maxH = S * 0.22;
-  let f = 68;
+  const maxW = S * 0.38;
+  const maxH = S * 0.28;
+  let f = 82;
   let lines = [];
-  let lh = f * 1.24;
-  for (; f >= 20; f -= 2) {
+  let lh = f * 1.2;
+  for (; f >= 24; f -= 2) {
     g.font = `700 ${f}px Orbitron, sans-serif`;
-    lh = f * 1.22;
+    lh = f * 1.18;
     lines = [];
     let cur = "";
     q.split(" ").forEach((w) => {
@@ -1254,9 +1254,9 @@ function drawFaqLabelCanvas(c, q, nLabel) {
     if (lines.length * lh <= maxH) break;
   }
 
-  g.fillStyle = "#b4b4be";
-  g.font = "500 26px Silkscreen, monospace";
-  g.fillText(`Q ${nLabel}`, S / 2, S / 2 - maxH / 2 - 20);
+  g.fillStyle = "#c8c8d2";
+  g.font = "500 32px Silkscreen, monospace";
+  g.fillText(`Q ${nLabel}`, S / 2, S / 2 - maxH / 2 - 22);
 
   g.font = `700 ${f}px Orbitron, sans-serif`;
   g.fillStyle = "#ffffff";
@@ -1328,34 +1328,34 @@ function FaqRocksRig({ faqRef }) {
   const sim = useMemo(() => {
     const aspect = typeof window !== "undefined" ? window.innerWidth / window.innerHeight : 1.6;
     const isNarrow = aspect < 1;
-    const xMin = isNarrow ? -4.0 : -8.6;
-    const xMax = isNarrow ? 3.5 : 6.8;
-    const yMin = isNarrow ? -5.0 : -2.5;
-    const yMax = isNarrow ? 3.8 : 2.3;
+    const xMin = isNarrow ? -4.3 : -9.4;
+    const xMax = isNarrow ? 3.8 : 7.6;
+    const yMin = isNarrow ? -5.2 : -2.85;
+    const yMax = isNarrow ? 4.0 : 2.65;
     const bz0 = -2.6;
     const bz1 = 1.4;
 
     // Staggered organic constellation slots well clear of top heading, RocketRail (right), and bottom nav
     const anchors = isNarrow
       ? [
-        [-2.2, 3.2], [2.0, 2.8],
-        [-2.6, 1.2], [1.8, 0.8],
-        [-2.0, -0.8], [2.2, -1.0],
-        [-2.6, -2.8], [1.6, -2.9],
-        [-2.0, -4.4], [2.0, -4.5],
+        [-2.3, 3.4], [2.1, 3.0],
+        [-2.7, 1.3], [1.9, 0.9],
+        [-2.1, -0.8], [2.3, -1.1],
+        [-2.7, -2.9], [1.7, -3.0],
+        [-2.1, -4.6], [2.1, -4.7],
       ]
       : [
-        [-6.6, 2.1], [-1.2, 2.2], [4.4, 2.0],
-        [-8.2, -0.2], [-3.4, 0.2], [1.4, -0.2], [6.2, 0.1],
-        [-6.4, -2.3], [-0.9, -2.2], [4.6, -2.3],
+        [-7.2, 2.3], [-1.4, 2.4], [4.8, 2.2],
+        [-8.8, -0.2], [-3.6, 0.2], [1.6, -0.2], [6.6, 0.1],
+        [-7.0, -2.5], [-1.1, -2.4], [5.0, -2.5],
       ];
 
     const items = FAQS_LIST.map((_, i) => {
       const base = anchors[i % anchors.length];
-      const x = Math.max(xMin, Math.min(xMax, base[0] + (Math.random() - 0.5) * 0.55));
-      const y = Math.max(yMin, Math.min(yMax, base[1] + (Math.random() - 0.5) * 0.45));
+      const x = Math.max(xMin, Math.min(xMax, base[0] + (Math.random() - 0.5) * 0.45));
+      const y = Math.max(yMin, Math.min(yMax, base[1] + (Math.random() - 0.5) * 0.35));
       const z = bz0 + Math.random() * (bz1 - bz0);
-      const r = 1.56 + Math.random() * 0.24;
+      const r = 1.78 + Math.random() * 0.22;
       return {
         pos: new THREE.Vector3(x, y, z),
         vel: new THREE.Vector3(
@@ -1462,22 +1462,27 @@ function FaqRocksRig({ faqRef }) {
 
     const aspect = Math.max(0.5, camera.aspect || window.innerWidth / window.innerHeight);
     const isNarrow = aspect < 1;
-    const xMin = isNarrow ? -4.0 : -8.6;
-    const xMax = isNarrow ? 3.5 : 6.8;
-    const yMin = isNarrow ? -5.0 : -2.5;
-    const yMax = isNarrow ? 3.8 : 2.3;
+    const isMobileGrid = window.innerWidth < 960 || window.innerHeight <= 540;
+    const xMin = isNarrow ? -4.3 : -9.4;
+    const xMax = isNarrow ? 3.8 : 7.6;
+    const yMin = isNarrow ? -5.2 : -2.85;
+    const yMax = isNarrow ? 4.0 : 2.65;
     const BZ0 = -2.6;
     const BZ1 = 1.4;
 
-    const fitW = (xMax - xMin) + 5.2;
-    const fitH = (yMax - yMin) + 6.4;
     const tn = Math.tan((27.5 * Math.PI) / 180);
-    const homeZ = Math.max(15.2, fitH / (2 * tn), fitW / (2 * tn * aspect));
-    const nearZ = Math.max(6.4, 5.8 / Math.min(aspect, 1.2));
+    const fitW = (xMax - xMin) + 5.8;
+    const fitH = (yMax - yMin) + 7.2;
+    const homeZ = isMobileGrid
+      ? isNarrow
+        ? Math.max(13.5, 16.5 / (2 * tn))
+        : Math.max(10.6, 15.8 / (2 * tn * aspect))
+      : Math.max(16.4, fitH / (2 * tn), fitW / (2 * tn * aspect));
+    const nearZ = Math.max(5.2, 5.0 / Math.min(aspect, 1.25));
 
     if (sel < 0 || sel >= sim.items.length) {
-      sim.camPos.set(-0.4, 0, homeZ);
-      sim.camLook.set(-0.4, 0, -1);
+      sim.camPos.set(isMobileGrid ? 0 : -0.4, 0, homeZ);
+      sim.camLook.set(isMobileGrid ? 0 : -0.4, 0, -1);
     } else {
       const target = sim.items[sel];
       sim.camPos.set(target.pos.x, target.pos.y, target.pos.z + nearZ);
@@ -1489,6 +1494,43 @@ function FaqRocksRig({ faqRef }) {
     const delta = ctrl.delta || 0;
     const zOffset = Math.abs(delta) < 0.12 ? 0 : delta * 26;
     groupRef.current.position.z = zOffset;
+
+    if (isMobileGrid) {
+      // Fixed split half-top / half-bottom (5 top + 5 bottom on landscape, 2x5 on portrait) with ZERO scroll
+      const cols = isNarrow ? 2 : 5;
+      const rows = Math.ceil(sim.items.length / cols);
+      const colGap = isNarrow ? 3.55 : 3.1;
+      const rowGap = isNarrow ? 2.6 : 2.95;
+      const kSmooth = 1 - Math.exp(-dt * 8.5);
+      const mobR = isNarrow ? 1.12 : 1.24;
+
+      sim.items.forEach((o, i) => {
+        const m = meshRefs.current[i];
+        if (!m) return;
+        const active = sel === i;
+        const dim = sel >= 0 && !active;
+        const colIdx = i % cols;
+        const rowIdx = Math.floor(i / cols);
+        const tx = (colIdx - (cols - 1) / 2) * colGap;
+        const ty = ((rows - 1) / 2 - rowIdx) * rowGap;
+
+        o.pos.x += (tx - o.pos.x) * kSmooth;
+        o.pos.y += (ty - o.pos.y) * kSmooth;
+        o.pos.z += (0 - o.pos.z) * kSmooth;
+        o.vel.set(0, 0, 0);
+        m.position.copy(o.pos);
+
+        o.sw += ((active ? 0.08 : 1) - o.sw) * kSmooth;
+        m.rotation.y = Math.sin(t * 0.32 + o.ph) * 0.1 * o.sw;
+        m.rotation.x = Math.sin(t * 0.25 + o.ph * 1.3) * 0.06 * o.sw;
+        m.rotation.z = 0;
+
+        const targetScale = (active ? 1.22 : dim ? 0.8 : 1) * mobR;
+        o.s += (targetScale - o.s) * kSmooth;
+        m.scale.setScalar(o.s);
+      });
+      return;
+    }
 
     sim.items.forEach((o, i) => {
       const m = meshRefs.current[i];
@@ -1515,8 +1557,8 @@ function FaqRocksRig({ faqRef }) {
           const dx = o.pos.x - p.pos.x;
           const dy = o.pos.y - p.pos.y;
           const dd = Math.hypot(dx, dy);
-          if (dd < 4.35 && dd > 0.01) {
-            const f = ((4.35 - dd) * 0.7 * dt) / dd;
+          if (dd < 4.95 && dd > 0.01) {
+            const f = ((4.95 - dd) * 0.85 * dt) / dd;
             o.vel.x += dx * f;
             o.vel.y += dy * f;
           }
@@ -1565,14 +1607,14 @@ function drawThemeLabelCanvas(c, item, rankLabel) {
   g.fillRect(0, 0, S, S);
 
   g.textAlign = "center";
-  const maxW = S * 0.41;
-  const maxH = S * 0.27;
-  let f = 76;
+  const maxW = S * 0.45;
+  const maxH = S * 0.3;
+  let f = 84;
   let lines = [];
-  let lh = f * 1.2;
-  for (; f >= 26; f -= 2) {
+  let lh = f * 1.18;
+  for (; f >= 28; f -= 2) {
     g.font = `700 ${f}px Orbitron, sans-serif`;
-    lh = f * 1.18;
+    lh = f * 1.16;
     lines = [];
     let cur = "";
     item.title.split(" ").forEach((w) => {
@@ -1589,7 +1631,7 @@ function drawThemeLabelCanvas(c, item, rankLabel) {
   }
 
   g.fillStyle = "#e4e4e7";
-  g.font = "500 28px Silkscreen, monospace";
+  g.font = "500 32px Silkscreen, monospace";
   g.fillText(`${rankLabel} • ${(item.tag || "").toUpperCase()}`, S / 2, S / 2 - maxH / 2 - 26);
 
   g.font = `700 ${f}px Orbitron, sans-serif`;
@@ -1719,32 +1761,32 @@ function ThemeRocksRig({ themeRef }) {
     const revealed = Boolean(ctrl.isRevealed);
 
     // Centered non-overlapping 3x2 grid calibrated for desktop, wide landscape phones, and narrow screens
-    const narrowX = Math.min(1.68, Math.max(1.24, aspect * 2.5));
-    const deskX = Math.max(3.6, Math.min(4.85, aspect * (isShortLandscape ? 2.45 : 2.75)));
+    const narrowX = Math.min(1.75, Math.max(1.28, aspect * 2.55));
+    const deskX = Math.max(4.0, Math.min(5.25, aspect * (isShortLandscape ? 2.55 : 2.88)));
     const cols = isNarrow ? [-narrowX, narrowX] : [-deskX, 0, deskX];
     const rows = isNarrow
       ? revealed
-        ? [2.58, 0.95, -0.68]
-        : [2.42, 0.36, -1.68]
+        ? [2.62, 0.96, -0.7]
+        : [2.52, 0.38, -1.76]
       : isShortLandscape
         ? revealed
-          ? [2.1, -0.35]
-          : [1.88, -0.82]
+          ? [2.08, -0.42]
+          : [1.96, -0.88]
         : revealed
-          ? [2.42, 0.25]
-          : [2.08, -0.68];
-    const narrowR = Math.min(0.94, Math.max(0.7, aspect * 1.44));
+          ? [2.46, 0.28]
+          : [2.18, -0.78];
+    const narrowR = Math.min(0.98, Math.max(0.74, aspect * 1.5));
     const baseRadius = isNarrow
       ? revealed
-        ? narrowR * 0.92
-        : narrowR
+        ? narrowR * 0.96
+        : narrowR * 1.08
       : isShortLandscape
         ? revealed
-          ? 0.94
-          : 1.02
+          ? 1.0
+          : 1.14
         : revealed
-          ? 1.08
-          : 1.2;
+          ? 1.18
+          : 1.34;
 
     const delta = ctrl.delta || 0;
     groupRef.current.position.z = Math.abs(delta) < 0.12 ? 0 : delta * 26;
@@ -1792,10 +1834,10 @@ function ThemeRocksRig({ themeRef }) {
   );
 }
 
-const GAL_FW = 3.2;
-const GAL_FH = 2.4;
-const GAL_SX = 4.4;
-const GAL_SY = 3.6;
+const GAL_FW = 2.0;
+const GAL_FH = 1.45;
+const GAL_SX = 2.62;
+const GAL_SY = 2.02;
 const GAL_TN = Math.tan((27.5 * Math.PI) / 180);
 
 const galleryPhotoVert =
@@ -1807,10 +1849,12 @@ void main(){
   float g=dot(c,vec3(.299,.587,.114));
   vec3 col=mix(vec3(g)*.82,c,uC);
   col+=(1.-uC)*.035*sin(vUv.y*420.+uT*1.6);
-  col+=(h(vUv*vec2(640.,480.)+fract(uT))-.5)*.06;
-  col*=smoothstep(1.05,.35,length(vUv-.5)*1.25)*.4+.6;
+  col+=(1.-uC)*(h(vUv*vec2(640.,480.)+fract(uT))-.5)*.06;
+  float vig=smoothstep(1.05,.35,length(vUv-.5)*1.25)*.4+.6;
+  col*=mix(vig,1.0,uC);
   col*=mix(1.,.22,uD);
   gl_FragColor=vec4(col,1.);
+  #include <colorspace_fragment>
 }`;
 
 function createGalleryPlaceholderTex(i) {
@@ -1859,16 +1903,18 @@ function GallerySlabsRig({ galleryRef }) {
       roughness: 0.95,
       metalness: 0.03,
     });
-    const slabGeo = new THREE.BoxGeometry(GAL_FW + 0.34, GAL_FH + 0.34, 0.22);
+    const slabGeo = new THREE.BoxGeometry(GAL_FW + 0.22, GAL_FH + 0.22, 0.16);
     const photoGeo = new THREE.PlaneGeometry(GAL_FW, GAL_FH);
 
     const aspect0 = typeof window !== "undefined" ? window.innerWidth / window.innerHeight : 1.6;
-    const cols = aspect0 >= 1.3 ? 6 : aspect0 >= 0.8 ? 4 : 3;
+    const cols = aspect0 >= 1.6 ? 8 : aspect0 >= 1.15 ? 6 : 3;
     const rows = Math.ceil(GALLERY_IMAGES.length / cols);
 
     const items = GALLERY_IMAGES.map((entry, i) => {
       const c = i % cols;
       const r = Math.floor(i / cols);
+      const ox = (Math.random() - 0.5) * 0.24;
+      const oy = (Math.random() - 0.5) * 0.18;
       const placeholderTex = createGalleryPlaceholderTex(i);
       const pm = new THREE.ShaderMaterial({
         vertexShader: galleryPhotoVert,
@@ -1885,12 +1931,14 @@ function GallerySlabsRig({ galleryRef }) {
         pm,
         placeholderTex,
         src: resolveGalleryPhoto(entry),
+        ox,
+        oy,
         pos: new THREE.Vector3(
-          (c - (cols - 1) / 2) * GAL_SX + (r % 2 ? GAL_SX * 0.2 : -GAL_SX * 0.1) + (Math.random() - 0.5) * 0.45 - 0.4,
-          ((rows - 1) / 2 - r) * GAL_SY + (Math.random() - 0.5) * 0.35 - 0.2,
-          (Math.random() - 0.5) * 2.4
+          (c - (cols - 1) / 2) * GAL_SX + (r % 2 ? GAL_SX * 0.12 : -GAL_SX * 0.06) + ox,
+          ((rows - 1) / 2 - r) * GAL_SY + oy,
+          (Math.random() - 0.5) * 1.8
         ),
-        rz: (Math.random() - 0.5) * 0.1,
+        rz: (Math.random() - 0.5) * 0.08,
         ph: Math.random() * 6.28,
         h: 0,
         c: 0,
@@ -1908,6 +1956,7 @@ function GallerySlabsRig({ galleryRef }) {
       items,
       cols,
       rows,
+      lastCols: cols,
       camPos: new THREE.Vector3(0, 0, 24),
       camLook: new THREE.Vector3(0, 0.8, 0),
       wasActive: false,
@@ -2037,20 +2086,34 @@ function GallerySlabsRig({ galleryRef }) {
     const sel = typeof ctrl.selected === "number" ? ctrl.selected : -1;
     const asp = Math.max(0.5, camera.aspect || window.innerWidth / window.innerHeight);
 
+    // Reflow columns dynamically if user rotated phone from portrait -> landscape after page loaded
+    const liveCols = asp >= 1.6 ? 8 : asp >= 1.15 ? 6 : 3;
+    if (liveCols !== assets.lastCols) {
+      assets.lastCols = liveCols;
+      assets.cols = liveCols;
+      assets.rows = Math.ceil(assets.items.length / liveCols);
+      assets.items.forEach((o, i) => {
+        const c = i % liveCols;
+        const r = Math.floor(i / liveCols);
+        o.pos.x = (c - (liveCols - 1) / 2) * GAL_SX + (r % 2 ? GAL_SX * 0.12 : -GAL_SX * 0.06) + o.ox;
+        o.pos.y = ((assets.rows - 1) / 2 - r) * GAL_SY + o.oy;
+      });
+    }
+
     const homeZ = Math.max(
-      (assets.rows * GAL_SY + 4.8) / (2 * GAL_TN),
-      (assets.cols * GAL_SX + 3.2) / (2 * GAL_TN * asp),
-      14
+      (assets.rows * GAL_SY + 3.4) / (2 * GAL_TN),
+      (assets.cols * GAL_SX + 2.2) / (2 * GAL_TN * asp),
+      11.5
     );
-    const nearZ = Math.max(5.2, (GAL_FH + 0.34) / 2 / GAL_TN / 0.62, (GAL_FW + 0.34) / 2 / GAL_TN / asp / 0.8);
+    const nearZ = Math.max(4.4, (GAL_FH + 0.22) / 2 / GAL_TN / 0.62, (GAL_FW + 0.22) / 2 / GAL_TN / asp / 0.78);
 
     if (sel >= 0 && sel < assets.items.length) {
       const p = assets.items[sel].pos;
       assets.camPos.set(p.x, p.y, p.z + nearZ);
       assets.camLook.copy(p);
     } else {
-      assets.camPos.set(-0.35, 0.9, homeZ);
-      assets.camLook.set(-0.35, 0.9, 0);
+      assets.camPos.set(0, 0.12, homeZ);
+      assets.camLook.set(0, 0.12, 0);
     }
     ctrl.camPos = assets.camPos;
     ctrl.camLook = assets.camLook;
@@ -2118,14 +2181,18 @@ function GallerySlabsRig({ galleryRef }) {
   );
 }
 
-export default function SpaceBackground({ scrollRef, prizeRef, psRef, themeRef, galleryRef, faqRef, children }) {
+export default function SpaceBackground({ scrollRef, prizeRef, psRef, themeRef, galleryRef, faqRef, pause3D = false, children }) {
   const internalScroll = useInfiniteScroll(Boolean(scrollRef));
   const scroll = scrollRef || internalScroll;
   const idleRef = useRef(0);
+  const compactGpu =
+    typeof window !== "undefined" &&
+    (Math.min(window.innerWidth, window.innerHeight) < 620 ||
+      (navigator?.hardwareConcurrency && navigator.hardwareConcurrency <= 4));
   return (
-    <div style={{ position: "relative", height: "100dvh", minHeight: "100vh", overflow: "hidden", background: "#040405", touchAction: "none" }}>
-      <Canvas style={{ position: "absolute", inset: 0 }} camera={{ position: [0, 0, 10], fov: 55, far: 500 }}
-        dpr={[1, 1.5]} gl={{ alpha: true, powerPreference: "high-performance", toneMappingExposure: 1.18 }}>
+    <div style={{ position: "relative", width: "100%", height: "100dvh", minHeight: "100%", overflow: "hidden", background: "#040405", touchAction: "none" }}>
+      <Canvas frameloop={pause3D ? "never" : "always"} style={{ position: "absolute", inset: 0 }} camera={{ position: [0, 0, 10], fov: 55, far: 500 }}
+        dpr={compactGpu ? [1, 1.15] : [1, 1.5]} gl={{ alpha: true, powerPreference: "high-performance", toneMappingExposure: 1.18 }}>
         <fog attach="fog" args={["#040405", 38, DEPTH * 0.95]} />
         <ambientLight intensity={0.48} />
         <hemisphereLight args={["#94949e", "#121216", 0.92]} />

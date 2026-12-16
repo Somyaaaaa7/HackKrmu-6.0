@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SpaceBackground from "./components/SpaceBackground";
 import RocketRail from "./components/RocketRail";
 import IntroCountdown from "./components/IntroCountdown";
-import RotateToLandscape, { isPortraitPhoneViewport } from "./components/RotateToLandscape";
+import LandscapeWarning, { isPortraitPhone } from "./components/LandscapeWarning";
 import SiteWalkthrough from "./components/SiteWalkthrough";
 import HomePage from "./pages/HomePage";
 import AboutPage from "./pages/AboutPage";
@@ -27,8 +27,18 @@ export default function App() {
     isThrusting,
     jumpToPage,
   } = useSpaceScroll();
+  const [readyToStart, setReadyToStart] = useState(() => !isPortraitPhone());
   const [introDone, setIntroDone] = useState(false);
-  const [portraitBlocked, setPortraitBlocked] = useState(isPortraitPhoneViewport);
+  const [venueOpaque, setVenueOpaque] = useState(false);
+
+  useEffect(() => {
+    const syncOrientation = () => {
+      window.scrollTo(0, 0);
+      [50, 200].forEach((ms) => setTimeout(() => window.dispatchEvent(new Event("resize")), ms));
+    };
+    window.addEventListener("orientationchange", syncOrientation);
+    return () => window.removeEventListener("orientationchange", syncOrientation);
+  }, []);
   const prizeRef = useRef({ active: false, broken: false, clicks: 0, maxClicks: 6, replayNonce: 0, shake: 0 });
   const psRef = useRef({ active: false, broken: false, clicks: 0, maxClicks: 6, replayNonce: 0, shake: 0, hoveredIdx: -1 });
   const themeRef = useRef({ active: false, delta: 0, isRevealed: false });
@@ -39,81 +49,89 @@ export default function App() {
   const onRailNavigateRef = useRef(null);
 
   return (
-    <SpaceBackground scrollRef={spaceScrollRef} prizeRef={prizeRef} psRef={psRef} themeRef={themeRef} galleryRef={galleryRef} faqRef={faqRef}>
-      <HomePage progress={progress} totalPages={PAGES.length} />
+    <>
+      <SpaceBackground scrollRef={spaceScrollRef} prizeRef={prizeRef} psRef={psRef} themeRef={themeRef} galleryRef={galleryRef} faqRef={faqRef} pause3D={venueOpaque}>
+        <HomePage progress={progress} totalPages={PAGES.length} />
 
-      <AboutPage progress={progress} totalPages={PAGES.length} />
+        <AboutPage progress={progress} totalPages={PAGES.length} />
 
-      <SponsorsPage progress={progress} totalPages={PAGES.length} />
+        <SponsorsPage progress={progress} totalPages={PAGES.length} />
 
-      <ThemesPage progress={progress} totalPages={PAGES.length} psRef={psRef} themeRef={themeRef} />
+        <ThemesPage progress={progress} totalPages={PAGES.length} psRef={psRef} themeRef={themeRef} />
 
-      <TimelinePage
-        progress={progress}
-        totalPages={PAGES.length}
-        spaceScrollRef={spaceScrollRef}
-        timelineRef={timelineRef}
-      />
+        <TimelinePage
+          progress={progress}
+          totalPages={PAGES.length}
+          spaceScrollRef={spaceScrollRef}
+          timelineRef={timelineRef}
+        />
 
-      <GalleryPage
-        progress={progress}
-        totalPages={PAGES.length}
-        galleryRef={galleryRef}
-      />
+        <GalleryPage
+          progress={progress}
+          totalPages={PAGES.length}
+          galleryRef={galleryRef}
+        />
 
-      <PrizesPage
-        progress={progress}
-        totalPages={PAGES.length}
-        prizeRef={prizeRef}
-      />
+        <PrizesPage
+          progress={progress}
+          totalPages={PAGES.length}
+          prizeRef={prizeRef}
+        />
 
-      <TeamPage
-        progress={progress}
-        totalPages={PAGES.length}
-        spaceScrollRef={spaceScrollRef}
-        interceptScrollRef={interceptScrollRef}
-        teamRef={teamRef}
-      />
+        <TeamPage
+          progress={progress}
+          totalPages={PAGES.length}
+          spaceScrollRef={spaceScrollRef}
+          interceptScrollRef={interceptScrollRef}
+          teamRef={teamRef}
+        />
 
-      <FaqPage
-        progress={progress}
-        totalPages={PAGES.length}
-        faqRef={faqRef}
-      />
+        <FaqPage
+          progress={progress}
+          totalPages={PAGES.length}
+          faqRef={faqRef}
+        />
 
-      <VenuePage
-        progress={progress}
-        totalPages={PAGES.length}
-      />
+        <VenuePage
+          progress={progress}
+          totalPages={PAGES.length}
+          onOpaqueChange={setVenueOpaque}
+        />
 
-      <RocketRail
-        progress={progress}
-        activeIndex={activeIndex}
-        isThrusting={isThrusting}
-        onNavigate={(idx) => {
-          onRailNavigateRef.current?.();
-          jumpToPage(idx);
-        }}
-      />
+        <RocketRail
+          progress={progress}
+          activeIndex={activeIndex}
+          isThrusting={isThrusting}
+          onNavigate={(idx) => {
+            if (onRailNavigateRef.current?.(idx)) return;
+            jumpToPage(idx);
+          }}
+        />
 
-      <SiteWalkthrough
-        enabled={introDone && !portraitBlocked}
-        activeIndex={activeIndex}
-        jumpToPage={jumpToPage}
-        manualInterruptRef={manualInterruptRef}
-        timelineRef={timelineRef}
-        galleryRef={galleryRef}
-        prizeRef={prizeRef}
-        teamRef={teamRef}
-        faqRef={faqRef}
-        onRailNavigateRef={onRailNavigateRef}
-      />
+        <SiteWalkthrough
+          enabled={readyToStart && introDone}
+          activeIndex={activeIndex}
+          jumpToPage={jumpToPage}
+          manualInterruptRef={manualInterruptRef}
+          timelineRef={timelineRef}
+          galleryRef={galleryRef}
+          prizeRef={prizeRef}
+          teamRef={teamRef}
+          faqRef={faqRef}
+          onRailNavigateRef={onRailNavigateRef}
+        />
 
-      <span className="corner-mark" aria-hidden="true">(SS)</span>
+        <span className="corner-mark" aria-hidden="true">(SS)</span>
 
-      {!introDone && !portraitBlocked && <IntroCountdown onDone={() => setIntroDone(true)} />}
+        {readyToStart && !introDone && <IntroCountdown onDone={() => setIntroDone(true)} />}
+      </SpaceBackground>
 
-      <RotateToLandscape onStatusChange={setPortraitBlocked} />
-    </SpaceBackground>
+      {!readyToStart && (
+        <LandscapeWarning
+          onLandscapeReady={() => setReadyToStart(true)}
+          onDismiss={() => setReadyToStart(true)}
+        />
+      )}
+    </>
   );
 }

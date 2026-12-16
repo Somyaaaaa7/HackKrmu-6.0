@@ -153,11 +153,27 @@
   }
 }
 
-@media (max-width: 768px), (max-height: 520px) {
+@media (max-width: 768px), (max-height: 540px) {
   .rocket-rail {
-    right: max(8px, env(safe-area-inset-right));
-    width: 24px;
-    height: min(56dvh, 230px);
+    right: max(10px, env(safe-area-inset-right));
+    top: 44%;
+    width: 20px;
+    height: clamp(188px, 56dvh, 240px);
+  }
+
+  .rocket-wp {
+    width: 18px;
+    height: 18px;
+  }
+
+  .wp-reticle {
+    width: 9px;
+    height: 9px;
+  }
+
+  .rocket-ship svg {
+    width: 22px;
+    height: 28px;
   }
 
   .wp-label {

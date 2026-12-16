@@ -85,7 +85,18 @@ export function useSpaceScroll() {
       spaceScrollRef.current.target += d;
     };
 
-    const onWheel = (e) => addDelta(e.deltaY);
+    const canInnerScrollConsume = (target, deltaY) => {
+      const el = target?.closest?.(".about-page, .sponsors-page, .themes-page:not(.is-revealed-stage), .faq-panel");
+      if (!el || el.scrollHeight <= el.clientHeight + 4) return false;
+      if (deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 2) return true;
+      if (deltaY < 0 && el.scrollTop > 2) return true;
+      return false;
+    };
+
+    const onWheel = (e) => {
+      if (canInnerScrollConsume(e.target, e.deltaY)) return;
+      addDelta(e.deltaY);
+    };
     const onTouchStart = (e) => {
       if (!e.touches?.length) return;
       touchY = e.touches[0].clientY;
@@ -93,8 +104,10 @@ export function useSpaceScroll() {
     const onTouchMove = (e) => {
       if (!e.touches?.length) return;
       const y = e.touches[0].clientY;
-      addDelta((touchY - y) * 2.2);
+      const dy = (touchY - y) * 2.2;
       touchY = y;
+      if (canInnerScrollConsume(e.target, dy)) return;
+      addDelta(dy);
     };
     const onKeyDown = (e) => {
       if (["ArrowDown", "PageDown", " "].includes(e.key)) {

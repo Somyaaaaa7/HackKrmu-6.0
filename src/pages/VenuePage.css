@@ -14,6 +14,8 @@
   display: block;
   pointer-events: none;
   z-index: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
 }
 
 .venue-center-title {

@@ -5,24 +5,24 @@ import { getPageTransition } from "../hooks/useSpaceScroll";
 import "./TeamPage.css";
 
 const ITEMS = [
-  ...(CONVENORS.length ? [{ kind: "chapter", title: "CONVENORS" }] : []),
-  ...CONVENORS.map((person, idx) => ({
-    kind: "person",
-    person,
-    side: idx % 2 ? 1 : -1,
-  })),
-  ...(CO_CONVENORS.length ? [{ kind: "chapter", title: "CO-CONVENOR" }] : []),
-  ...CO_CONVENORS.map((person, idx) => ({
-    kind: "person",
-    person,
-    side: idx % 2 ? 1 : -1,
-  })),
-  ...(TEAM.length ? [{ kind: "chapter", title: "ORGANISING TEAM" }] : []),
-  ...TEAM.map((person, idx) => ({
-    kind: "person",
-    person,
-    side: idx % 2 ? 1 : -1,
-  })),
+  ...(CONVENORS.length
+    ? [
+        { kind: "chapter", title: "CONVENORS" },
+        { kind: "pair", title: "CONVENORS", members: CONVENORS },
+      ]
+    : []),
+  ...(CO_CONVENORS.length
+    ? [
+        { kind: "chapter", title: "CO-CONVENOR" },
+        { kind: "solo", title: "CO-CONVENOR", members: CO_CONVENORS },
+      ]
+    : []),
+  ...(TEAM.length
+    ? [
+        { kind: "chapter", title: "ORGANISING TEAM" },
+        { kind: "quad", title: "ORGANISING TEAM", members: TEAM },
+      ]
+    : []),
 ];
 
 const CHAPTER_INDICES = ITEMS.reduce((acc, item, idx) => {
@@ -37,12 +37,42 @@ const smoothstep = (edge0, edge1, x) => {
   return t * t * (3 - 2 * t);
 };
 
+function TeamMemberCard({ person, compact = false, setCardRef }) {
+  return (
+    <article ref={setCardRef} className={`tm-card ${compact ? "is-compact" : ""}`}>
+      <i className="tm-rd" aria-hidden="true" />
+      <img
+        className="tm-ph"
+        src={person.photo}
+        alt={person.name}
+        loading="lazy"
+        decoding="async"
+      />
+      <h3>{person.name}</h3>
+      <p className="tm-rl">{person.role}</p>
+      <div className="tm-lk">
+        {person.linkedin ? (
+          <a href={person.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn &#8599;
+          </a>
+        ) : null}
+        {person.instagram ? (
+          <a href={person.instagram} target="_blank" rel="noopener noreferrer">
+            Instagram &#8599;
+          </a>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
 function TeamStageInner({ deltaRef, initialFromNext, spaceScrollRef, interceptScrollRef, teamRef }) {
   const startIdx = N > 1 && initialFromNext ? N - 1 : 0;
-  const flyRef = useRef({ target: startIdx, cur: startIdx, vel: 0, camX: 0 });
+  const flyRef = useRef({ target: startIdx, cur: startIdx, vel: 0 });
   const snapTimerRef = useRef(0);
   const mouseRef = useRef({ x: 0, y: 0 });
   const itemRefs = useRef([]);
+  const childCardRefs = useRef(ITEMS.map(() => []));
   const bandRef = useRef(null);
 
   const [activeIndex, setActiveIndex] = useState(startIdx);
@@ -53,7 +83,7 @@ function TeamStageInner({ deltaRef, initialFromNext, spaceScrollRef, interceptSc
     const diff = clamped - flyRef.current.target;
     flyRef.current.target = clamped;
     if (spaceScrollRef?.current && Math.abs(diff) > 0.01) {
-      spaceScrollRef.current.target += diff * 320;
+      spaceScrollRef.current.target += diff * 360;
     }
   };
 
@@ -97,14 +127,14 @@ function TeamStageInner({ deltaRef, initialFromNext, spaceScrollRef, interceptSc
       if (Math.abs(deltaRef.current) > 0.22 || N <= 1) return false;
 
       if (d > 0 && flyRef.current.target < N - 1 - 0.005) {
-        flyRef.current.target = Math.min(N - 1, flyRef.current.target + d / 320);
+        flyRef.current.target = Math.min(N - 1, flyRef.current.target + d / 360);
         if (spaceScrollRef?.current) spaceScrollRef.current.target += d * 0.75;
         scheduleSnap();
         return true;
       }
 
       if (d < 0 && flyRef.current.target > 0.005) {
-        flyRef.current.target = Math.max(0, flyRef.current.target + d / 320);
+        flyRef.current.target = Math.max(0, flyRef.current.target + d / 360);
         if (spaceScrollRef?.current) spaceScrollRef.current.target += d * 0.75;
         scheduleSnap();
         return true;
@@ -137,26 +167,20 @@ function TeamStageInner({ deltaRef, initialFromNext, spaceScrollRef, interceptSc
       last = now;
 
       const fly = flyRef.current;
-      // Critically damped 2nd-order spring removes abrupt linear/exponential kick on slide changes & entry
       const acc = (fly.target - fly.cur) * 26 - fly.vel * 10.2;
       fly.vel += acc * dt;
       fly.cur += fly.vel * dt;
 
-      const W = window.innerWidth;
-      const H = window.innerHeight;
-      const isNarrow = W < 760;
-      const XO = isNarrow ? W * 0.05 : Math.min(340, W * 0.145);
       const { x: mx, y: my } = mouseRef.current;
       const tSec = now * 0.001;
+      const pageExitBoost = deltaRef.current > 0 ? Math.min(1.1, deltaRef.current * 1.45) : 0;
 
-      // Minimum distance from current scroll position to any chapter heading slide
       let minChapterDist = Infinity;
       for (let c = 0; c < CHAPTER_INDICES.length; c++) {
         const dist = Math.abs(fly.cur - CHAPTER_INDICES[c]);
         if (dist < minChapterDist) minChapterDist = dist;
       }
-      // Smooth continuous reveal envelope (never pops abruptly)
-      const chapterClear = smoothstep(0.28, 0.78, minChapterDist);
+      const chapterClear = smoothstep(0.28, 0.72, minChapterDist);
 
       itemRefs.current.forEach((el, i) => {
         if (!el) return;
@@ -170,72 +194,62 @@ function TeamStageInner({ deltaRef, initialFromNext, spaceScrollRef, interceptSc
             return;
           }
           const o = smoothstep(0.68, 0.08, absD);
-          const scale = d < 0 ? 1 + -d * 0.32 : 1 - d * 0.24;
-          const Z = -d * 240;
+          const scale = d < 0 ? 1 + -d * 0.36 : 1 - d * 0.24;
+          const Z = -d * 260;
           const floatY = Math.sin(tSec * 1.1 + i) * 4;
           el.style.visibility = "visible";
           el.style.opacity = String(o);
           el.style.zIndex = "110";
-          el.style.transform = `translate(-50%, -50%) translate3d(${(-mx * 10).toFixed(2)}px, ${(18 + floatY + my * 6).toFixed(2)}px, ${Z.toFixed(2)}px) scale(${scale.toFixed(3)})`;
+          el.style.transform = `translate(-50%, -50%) translate3d(${(-mx * 10).toFixed(2)}px, ${(floatY + my * 6).toFixed(2)}px, ${Z.toFixed(2)}px) scale(${scale.toFixed(3)})`;
           return;
         }
 
-        // Strict multi-chapter separation: cards stay visible only while cursor is within their own chapter
-        let ownChapterIdx = -1;
-        let nextChapterIdx = Infinity;
-        for (let c = 0; c < CHAPTER_INDICES.length; c++) {
-          const ch = CHAPTER_INDICES[c];
-          if (ch < i) {
-            ownChapterIdx = ch;
-          } else if (ch > i && nextChapterIdx === Infinity) {
-            nextChapterIdx = ch;
-          }
-        }
-        if (ownChapterIdx >= 0 && fly.cur < ownChapterIdx + 0.35) {
-          el.style.visibility = "hidden";
-          return;
-        }
-        if (nextChapterIdx < Infinity && fly.cur > nextChapterIdx - 0.35) {
+        const out = d < 0 ? -d : i === N - 1 ? pageExitBoost : 0;
+        const inFrontFade = d > 0 ? smoothstep(0.95, 0.16, d) : smoothstep(0.75, 0.06, out);
+        const o = inFrontFade * chapterClear;
+
+        if (o < 0.015 || d > 1.05 || out > 0.85) {
           el.style.visibility = "hidden";
           return;
         }
 
-        const maxAhead = isNarrow ? 1.35 : 2.4;
-        const maxBehind = 0.8;
-        if (chapterClear < 0.015 || d > maxAhead || d < -maxBehind) {
-          el.style.visibility = "hidden";
-          return;
-        }
-
-        const isCurrent = absD < 0.45;
-        const rawOpacity =
-          d > (isNarrow ? 0.8 : 1.55)
-            ? smoothstep(maxAhead, isNarrow ? 0.8 : 1.55, d)
-            : d < -0.32
-              ? smoothstep(-maxBehind, -0.32, d)
-              : 1;
-        const o = rawOpacity * chapterClear;
-
-        if (o < 0.015) {
-          el.style.visibility = "hidden";
-          return;
-        }
-
-        // Pure 3D Z-tunnel flight matching reference video with subtle zero-G float
-        const side = item.side;
-        const out = d < 0 ? -d : 0;
-        const spreadFactor = d >= 0 ? Math.max(0.24, 1 - d * 0.36) : 1 + out * 1.45;
-        const X = side * XO * spreadFactor - side * mx * 16;
-        const Y = Math.sin(i * 1.7) * H * 0.025 + 22 + Math.sin(tSec * 0.9 + i * 1.4) * 5 + my * 10;
-        const Z = -d * 1050;
-        const RY = -side * (14 + out * 10) + mx * 4;
+        const isCurrent = absD < 0.35 && out < 0.2;
+        const baseZ = d >= 0 ? -d * 980 : out * 480;
+        const Z = i === N - 1 && pageExitBoost > 0 ? pageExitBoost * 460 : baseZ;
+        const floatY = Math.sin(tSec * 0.9 + i * 1.3) * 4;
+        const offY = item.kind === "quad" ? 16 : 14;
 
         el.style.visibility = "visible";
         el.style.opacity = String(o);
-        el.style.zIndex = String(Math.round(100 - d * 25));
+        el.style.zIndex = String(Math.round(100 - absD * 20));
         el.style.pointerEvents = isCurrent ? "auto" : "none";
-        el.classList.toggle("is-active", isCurrent);
-        el.style.transform = `translate(-50%, -50%) translate3d(${X.toFixed(2)}px, ${Y.toFixed(2)}px, ${Z.toFixed(2)}px) rotateY(${RY.toFixed(2)}deg)`;
+        el.style.transform = `translate(-50%, -50%) translate3d(${(-mx * 14).toFixed(2)}px, ${(offY + floatY + my * 8).toFixed(2)}px, ${Z.toFixed(2)}px)`;
+
+        // Radial center fly-through separation: cards part smoothly around the center as camera travels between them
+        const cards = childCardRefs.current[i] || [];
+        cards.forEach((cardEl, idx) => {
+          if (!cardEl) return;
+          cardEl.classList.toggle("is-active", isCurrent);
+          if (item.kind === "pair") {
+            const sx = idx % 2 === 0 ? -1 : 1;
+            const spread = out * 260;
+            cardEl.style.transform =
+              spread > 0.5
+                ? `translate3d(${(sx * spread).toFixed(1)}px, 0, 0) rotateY(${(-sx * out * 18).toFixed(1)}deg)`
+                : "none";
+          } else if (item.kind === "quad") {
+            const sx = idx % 2 === 0 ? -1 : 1;
+            const sy = idx < 2 ? -1 : 1;
+            const spreadX = out * 240;
+            const spreadY = out * 140;
+            cardEl.style.transform =
+              out > 0.005
+                ? `translate3d(${(sx * spreadX).toFixed(1)}px, ${(sy * spreadY).toFixed(1)}px, 0)`
+                : "none";
+          } else {
+            cardEl.style.transform = out > 0.005 ? `scale(${(1 + out * 0.35).toFixed(3)})` : "none";
+          }
+        });
       });
 
       const ratio = N > 1 ? clamp01(fly.cur / (N - 1)) : 1;
@@ -257,72 +271,69 @@ function TeamStageInner({ deltaRef, initialFromNext, spaceScrollRef, interceptSc
       cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", onMove);
     };
-  }, []);
+  }, [deltaRef]);
 
   return (
     <div className="tm-root">
-      {/* Subtle diagonal light band */}
-      <div ref={bandRef} className="tm-band" aria-hidden="true" />
+      <div className="tm-band" ref={bandRef} aria-hidden="true" />
 
-      {/* Big Pixel Display Heading */}
-      <header className="tm-header">
+      <div className="tm-header">
         <div className="section-pixel-heading">
           <PixelHeading text="MEET THE TEAM" />
         </div>
-      </header>
-
-      {/* 3D Perspective Stage: Chapter Breakthroughs + Full Person Cards */}
-      <div className="tm-stage">
-        {ITEMS.map((item, i) =>
-          item.kind === "chapter" ? (
-            <div
-              key={`chapter-${item.title}-${i}`}
-              ref={(el) => {
-                itemRefs.current[i] = el;
-              }}
-              className="tm-chapter"
-            >
-              <span className="tm-chapter-rule" aria-hidden="true" />
-              <h2>{item.title}</h2>
-              <span className="tm-chapter-rule" aria-hidden="true" />
-            </div>
-          ) : (
-            <article
-              key={`${item.person.name}-${i}`}
-              ref={(el) => {
-                itemRefs.current[i] = el;
-              }}
-              className="tm-card"
-            >
-              <i className="tm-rd" aria-hidden="true" />
-              <img className="tm-ph" src={item.person.photo} alt={item.person.name} loading="lazy" decoding="async" />
-              <h3>{item.person.name}</h3>
-              <p className="tm-rl">{item.person.role}</p>
-              <div className="tm-lk">
-                {item.person.linkedin ? (
-                  <a href={item.person.linkedin} target="_blank" rel="noopener noreferrer">
-                    LinkedIn &#8599;
-                  </a>
-                ) : null}
-                {item.person.instagram ? (
-                  <a href={item.person.instagram} target="_blank" rel="noopener noreferrer">
-                    Instagram &#8599;
-                  </a>
-                ) : null}
-              </div>
-            </article>
-          )
-        )}
       </div>
 
-      {/* Bottom Centered Arrow Navigation */}
+      <div className="tm-stage">
+        {ITEMS.map((item, i) => {
+          if (item.kind === "chapter") {
+            return (
+              <div
+                key={`ch-${item.title}-${i}`}
+                ref={(el) => {
+                  itemRefs.current[i] = el;
+                }}
+                className="tm-chapter"
+              >
+                <div className="tm-chapter-rule" aria-hidden="true" />
+                <div className="tm-chapter-word">
+                  <PixelHeading text={item.title} />
+                </div>
+                <div className="tm-chapter-rule" aria-hidden="true" />
+              </div>
+            );
+          }
+
+          return (
+            <div
+              key={`grp-${item.kind}-${i}`}
+              ref={(el) => {
+                itemRefs.current[i] = el;
+              }}
+              className={`tm-group tm-group--${item.kind}`}
+            >
+              {item.members.map((person, mIdx) => (
+                <TeamMemberCard
+                  key={`${person.name}-${mIdx}`}
+                  person={person}
+                  compact={item.kind === "quad"}
+                  setCardRef={(el) => {
+                    if (!childCardRefs.current[i]) childCardRefs.current[i] = [];
+                    childCardRefs.current[i][mIdx] = el;
+                  }}
+                />
+              ))}
+            </div>
+          );
+        })}
+      </div>
+
       <div className="tm-nav-wrap">
         <button
           type="button"
           className="tm-step"
           onClick={() => goToStep(activeIndex - 1)}
           disabled={activeIndex <= 0}
-          aria-label="Previous team slide"
+          aria-label="Previous team view"
         >
           &larr;
         </button>
@@ -331,7 +342,7 @@ function TeamStageInner({ deltaRef, initialFromNext, spaceScrollRef, interceptSc
           className="tm-step"
           onClick={() => goToStep(activeIndex + 1)}
           disabled={activeIndex >= N - 1}
-          aria-label="Next team slide"
+          aria-label="Next team view"
         >
           &rarr;
         </button>
@@ -342,12 +353,11 @@ function TeamStageInner({ deltaRef, initialFromNext, spaceScrollRef, interceptSc
 
 export default function TeamPage({
   progress = 0,
-  totalPages = 9,
+  totalPages = 10,
   spaceScrollRef,
   interceptScrollRef,
   teamRef,
 }) {
-  // Page index 7 ("Our Team")
   let delta = progress - 7;
   if (delta > totalPages / 2) delta -= totalPages;
   if (delta < -totalPages / 2) delta += totalPages;

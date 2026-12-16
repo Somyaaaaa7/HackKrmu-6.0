@@ -6,7 +6,7 @@ import "./GalleryPage.css";
 
 const pad = (n) => String(n).padStart(2, "0");
 
-export default function GalleryPage({ progress = 0, totalPages = 9, galleryRef }) {
+export default function GalleryPage({ progress = 0, totalPages = 10, galleryRef }) {
   const [selected, setSelected] = useState(-1);
 
   // Page index 5 ("Gallery")
@@ -76,7 +76,7 @@ export default function GalleryPage({ progress = 0, totalPages = 9, galleryRef }
       </header>
 
       <p className={`gl-hint ${activeItem ? "hide" : ""}`}>
-        (HOVER FOR COLOUR. CLICK A FRAME TO FLY IN.)
+        (CLICK A FRAME FOR ORIGINAL COLOR &amp; ZOOM.)
       </p>
 
       <aside className={`gl-panel ${activeItem ? "on" : ""}`} aria-label="Gallery navigation">

@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  transition: opacity 0.55s ease, transform 0.55s ease;
+  transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
 .ic-overlay::before {

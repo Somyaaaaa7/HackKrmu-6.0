@@ -545,6 +545,23 @@ const GLYPHS = {
     "...###...",
     "...###...",
   ],
+  "-": [
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    "#####",
+    "#####",
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+  ],
   " ": Array(15).fill("...."),
 };
 
@@ -565,12 +582,15 @@ const CAT_GRID = [
 
 export function PixelHeading({ text, compactLines = null, showCat = false, className = "pixel-heading" }) {
   const [isCompact, setIsCompact] = useState(
-    typeof window !== "undefined" ? window.innerWidth < 620 : false
+    typeof window !== "undefined"
+      ? window.innerWidth < 620 && window.innerHeight > window.innerWidth
+      : false
   );
   const [isBlinking, setIsBlinking] = useState(false);
 
   useEffect(() => {
-    const onResize = () => setIsCompact(window.innerWidth < 620);
+    const onResize = () =>
+      setIsCompact(window.innerWidth < 620 && window.innerHeight > window.innerWidth);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
@@ -661,8 +681,8 @@ export function PixelHeading({ text, compactLines = null, showCat = false, class
 
   const headingStyle = !showCat
     ? {
-        width: `min(88vw, calc(clamp(36px, 5.6vw, 62px) * ${(totalWidth / Math.max(totalHeight, 1)).toFixed(4)}))`,
-      }
+      width: `min(88vw, calc(clamp(36px, 5.6vw, 62px) * ${(totalWidth / Math.max(totalHeight, 1)).toFixed(4)}))`,
+    }
     : undefined;
 
   return (

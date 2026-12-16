@@ -4,8 +4,9 @@ dist/
 dist-ssr/
 *.local
 
-# Raw unoptimized Earth Studio source folder (optimized frames are in src/assets/venue/footage/)
+# Raw unoptimized Earth Studio & archive source folders (active assets live in src/assets/)
 KRMU/
+src/assets/gallery/BIN/
 
 # Root scratch / duplicate source files (active assets live in src/assets/)
 changes.txt

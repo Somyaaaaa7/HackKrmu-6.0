@@ -166,10 +166,11 @@
 .themes-container {
   width: 100%;
   max-width: 1080px;
+  margin: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(18px, 3vh, 30px);
+  gap: clamp(12px, 2.2dvh, 26px);
 }
 
 .themes-header {
@@ -346,14 +347,17 @@
 
 @media (max-width: 900px) {
   .themes-page {
-    align-items: center;
-    overflow: hidden;
-    padding: max(48px, env(safe-area-inset-top)) 34px max(20px, env(safe-area-inset-bottom)) 14px;
+    align-items: flex-start;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding: max(46px, env(safe-area-inset-top)) 40px max(24px, env(safe-area-inset-bottom)) 40px;
   }
 
   .themes-page.is-revealed-stage {
+    align-items: center;
     overflow: hidden;
-    padding: max(48px, env(safe-area-inset-top)) 34px max(20px, env(safe-area-inset-bottom)) 14px;
+    padding: max(46px, env(safe-area-inset-top)) 40px max(20px, env(safe-area-inset-bottom)) 40px;
   }
 
   .ps-panel {
@@ -374,25 +378,62 @@
   .ps3d-hint {
     bottom: max(14px, env(safe-area-inset-bottom));
     font-size: 9.5px;
-    padding: 0 34px;
+    padding: 0 38px;
   }
 
   .ps3d-replay {
-    right: 36px;
+    right: 40px;
     bottom: max(14px, env(safe-area-inset-bottom));
   }
 }
 
 @media (max-width: 560px) {
   .themes-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .theme-box {
+    min-height: 74px;
+    padding: 10px 11px;
+  }
+
+  .theme-box-meta {
+    margin-bottom: 6px;
+  }
+
+  .theme-box-tag {
+    display: none;
+  }
+
+  .theme-box-title {
+    font-size: 0.78rem;
   }
 }
 
 @media (max-height: 520px) {
   .themes-page,
   .themes-page.is-revealed-stage {
-    padding: 10px 42px 8px 18px;
+    align-items: center;
+    overflow: hidden;
+    padding: 10px 44px 8px 44px;
+  }
+
+  .themes-grid {
+    gap: 8px;
+  }
+
+  .theme-box {
+    min-height: 58px;
+    padding: 8px 10px;
+  }
+
+  .theme-box-meta {
+    margin-bottom: 4px;
+  }
+
+  .theme-box-title {
+    font-size: 0.78rem;
   }
 
   .ps-panel {

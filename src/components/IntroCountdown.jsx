@@ -91,13 +91,11 @@ export default function IntroCountdown({ onDone }) {
     let rafId = 0;
     let exitTimer = 0;
     let doneTimer = 0;
-    const holdZeroMs = 460;
-    const countDuration = targetDays > 0 ? Math.min(3600, Math.max(1650, targetDays * 46)) : 0;
+    const holdZeroMs = 0;
+    const countDuration = targetDays > 0 ? Math.min(2400, Math.max(1300, targetDays * 30)) : 0;
 
-    // Wait 2 painted animation frames so heavy initial Three.js/shader warm-up
-    // never skips past "00" on mobile or first visit; accumulate clamped frame dt only.
-    let warmupFrames = 2;
-    let lastNow = 0;
+    let warmupFrames = 0;
+    let lastNow = performance.now();
     let elapsed = 0;
     let lastShown = 0;
     setDisplayNum(0);
@@ -139,8 +137,8 @@ export default function IntroCountdown({ onDone }) {
       } else {
         setDisplayNum(targetDays);
         setLocked(true);
-        exitTimer = setTimeout(() => setExiting(true), 950);
-        doneTimer = setTimeout(() => onDone?.(), 1500);
+        exitTimer = setTimeout(() => setExiting(true), 380);
+        doneTimer = setTimeout(() => onDone?.(), 730);
       }
     };
 
@@ -164,10 +162,6 @@ export default function IntroCountdown({ onDone }) {
           HACK KRMU 6.0 &bull; 25&ndash;27 FEB 2027
         </p>
       </div>
-
-      <button type="button" className="ic-skip" onClick={() => onDone?.()}>
-        Skip &rarr;
-      </button>
     </div>
   );
 }

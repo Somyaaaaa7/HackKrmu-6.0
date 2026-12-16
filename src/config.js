@@ -139,19 +139,40 @@ export const PAGE_SCROLL_STEP = 900;
 🔴 CHANGE SPONSORS HERE
 -------------------------------------------------
 - Drop 1.png, 2.png, 3.png... inside src/assets/sponsors/
-  (or replace src/assets/pdfs/sponsor.pdf for Become a Sponsor)
+  (PAID_SPONSORS = fixed glowing row, ORBIT_SPONSORS = orbiting planets)
+- Replace src/assets/pdfs/sponsor.pdf for Become a Sponsor
 ================================================= */
 
 export const SPONSORS_CTA_URL = SPONSOR_PDF_URL;
 
-export const SPONSORS_LIST = [
-  { tier: "TITLE SPONSOR", name: "TITLE PARTNER", tag: "Main Event Partner", logo: 1, url: "" },
-  { tier: "POWERED BY", name: "CLOUD INFRA", tag: "Cloud & Compute", logo: 2, url: "" },
-  { tier: "GOLD SPONSOR", name: "DEV PLATFORM", tag: "Developer Tools", logo: 3, url: "" },
-  { tier: "GOLD SPONSOR", name: "AI STUDIO", tag: "AI & ML Track", logo: 4, url: "" },
-  { tier: "SILVER SPONSOR", name: "CYBER SHIELD", tag: "Security Track", logo: 5, url: "" },
-  { tier: "COMMUNITY", name: "TECH COLLECTIVE", tag: "Community Partner", logo: 6, url: "" },
+export const PAID_SPONSORS = [
+  { name: "IFFCO", url: "https://www.iffco.in/en/corporate", logo: "" },
+  { name: "Suzuki", url: "https://www.suzuki.co.in", logo: "" },
+  { name: "PASCO", url: "https://www.pasco.com", logo: "" },
+  { name: "91mobiles Tech Tribe", url: "https://www.91mobiles.com", logo: "" },
+  { name: "Avishkaar", url: "https://avishkaar.cc", logo: "" },
 ];
+
+export const ORBIT_SPONSORS = [
+  { name: "Coding Ninjas", url: "https://www.codingninjas.com", logo: "" },
+  { name: "CodeOnCampus", url: "#", logo: "" },
+  { name: "Hack The League", url: "#", logo: "" },
+  { name: "Give My Certificate", url: "#", logo: "" },
+  { name: "OCD", url: "#", logo: "" },
+  { name: "BlockseBlock", url: "#", logo: "" },
+  { name: "GDG New Delhi", url: "#", logo: "" },
+  { name: "GDG Cloud Noida", url: "#", logo: "" },
+  { name: "Commudle", url: "#", logo: "" },
+  { name: "CodeCrafters", url: "#", logo: "" },
+  { name: "Balsamiq", url: "#", logo: "" },
+  { name: "Interview Buddy", url: "#", logo: "" },
+  { name: ".xyz", url: "#", logo: "" },
+  { name: "Gramax", url: "#", logo: "" },
+  { name: "Coyolia", url: "#", logo: "" },
+  { name: "Digitowork", url: "#", logo: "" },
+];
+
+export const SPONSORS_LIST = PAID_SPONSORS;
 
 /* =================================================
 🔴 CHANGE HACKATHON THEMES HERE (6 FIXED ROCKS)
@@ -276,28 +297,28 @@ export const CO_CONVENORS = [
 export const TEAM = [
   {
     name: "Krish Agarwal",
-    role: "Operations Lead",
+    role: "Event Lead & Operations ",
     photo: teamPhoto3,
     linkedin: "https://www.linkedin.com/in/krish-agarwal-140920301?utm_source=share_via&utm_content=profile&utm_medium=member_ios",
     instagram: "https://www.instagram.com/_aggarwal_krish_?jplx=MXJ4djRoNmdqcHgxbA==",
   },
   {
     name: "Somya Sharma",
-    role: "Technical Lead",
+    role: "Event & Technical Lead",
     photo: teamPhoto4,
     linkedin: "https://www.linkedin.com/in/somya-sharma-486a22305?utm_source=share_via&utm_content=profile&utm_medium=member_ios",
     instagram: "https://www.instagram.com/somyaaaaa.7?evlk=ZXAzbGU0N3I5emt2&utm_source=qr",
   },
   {
     name: "Anuj Narain",
-    role: "Event Lead",
+    role: "Sponsorship & Outreach Lead ",
     photo: teamPhoto5,
     linkedin: "https://www.linkedin.com/in/narainanuj?utm_source=share_via&utm_content=profile&utm_medium=member_ios",
     instagram: "https://www.instagram.com/anuj_narain?jplx=MXJ6dWs2ZTRxdnBhag==",
   },
   {
     name: "U. Nijaagna",
-    role: "Event Lead",
+    role: "Marketing Lead",
     photo: teamPhoto6,
     linkedin: "https://www.linkedin.com/in/nijaagna-upadhyayula-a79a83340?utm_source=share_via&utm_content=profile&utm_medium=member_ios",
     instagram: "https://www.instagram.com/nijaagna.57?jplx=M3RqbXQ5Mmp3NzBn",

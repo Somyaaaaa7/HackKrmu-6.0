@@ -14,7 +14,7 @@ npm install
 npm start
 
 # 3. Preview live on your phone (same Wi-Fi)
-npm start -- --host
+npx vite --host
 
 # 4. Build & test production bundle locally
 npm run build
@@ -35,7 +35,7 @@ Everything editable is controlled from **one file**: `src/config.js` and numbere
 | **Problem Statements PDF** | `src/assets/pdfs/ps.pdf` | Replace `ps.pdf` directly (wired via `PS_PDF_URL`) |
 | **Become a Sponsor Brochure PDF** | `src/assets/pdfs/sponsor.pdf` | Replace `sponsor.pdf` directly (wired via `SPONSOR_PDF_URL`) |
 | **About Us Text, Stats & Photo** | `src/config.js` + `src/assets/about/1.jpg` | `ABOUT_INFO` + replace `1.jpg` |
-| **Sponsor Logos & Tiers** | `src/assets/sponsors/` + `src/config.js` | Drop `1.png`, `2.png`... or edit `SPONSORS_LIST` |
+| **Sponsor Logos & Solar Orbit** | `src/assets/sponsors/` + `src/config.js` | Drop `1.png`, `2.png`... and edit `PAID_SPONSORS` / `ORBIT_SPONSORS` |
 | **Hackathon Themes (6 Tracks)** | `src/config.js` | `THEMES_LIST` |
 | **Timeline Schedule (Day 1–3)** | `src/config.js` | `TIMELINE_DAYS` |
 | **Gallery Photos & Captions** | `src/assets/gallery/` + `src/config.js` | Drop `1.jpg`, `2.jpg`... or edit `GALLERY_IMAGES` |
@@ -92,15 +92,16 @@ export const WARNING_HOURS = 24;
 
 ---
 
-## 2. Mobile Experience & Landscape Mode
+## 2. Cross-Device Calibration & Mobile Mode
 
-- The site is calibrated for **landscape** viewing on phones as well as laptops, desktops, and large screens.
-- If a visitor opens the site on a phone in portrait mode, a **Rotate to Landscape** overlay appears and automatically clears once they turn the phone sideways.
-- Keep any new images placed in `src/assets/gallery/` or `src/assets/sponsors/` compressed under **200 KB** (`WebP`, `PNG`, or optimized `JPG`) for smooth loading on mobile networks.
+- **Phones (Portrait & Landscape)**: Opening on a portrait phone shows a lightweight top **Landscape Warning** (*"Please watch in landscape for a better experience"*) with an instant auto-start on rotation and a `"Continue anyway"` fallback.
+- **Laptops, Desktops & Large Displays**: Layouts adapt dynamically by viewport width/height (split corner Walkthrough controls keeping page titles clear, viewport-fitted Sponsors solar orbit, adaptive Organising Team cards, pixel-matched 60fps/120fps Google Earth Venue zoom, and adaptive WebGL `dpr` scaling).
+- Keep any new images placed in `src/assets/gallery/` or `src/assets/sponsors/` compressed under **200 KB** (`WebP`, `PNG`, or optimized `JPG`) for fast loading on mobile networks.
 
 ---
 
-## 3. Deploying to Vercel & Testing Slow Networks
+## 3. Deploying to Vercel (Exact Dev/Prod Parity)
 
+- All media, logos, PDFs (`ps.pdf`, `sponsor.pdf`), and Earth footage frames are imported cleanly inside [src/config.js](src/config.js) / Vite globs from `src/assets/` (never via unbundled `public/` or raw `/src/...` strings), so `dist/` on Vercel matches local dev 1:1.
 - [vercel.json](vercel.json) is included with SPA rewrites and immutable CDN cache headers (`max-age=31536000, immutable`) for Vite-hashed `/assets/*` bundles.
-- Before deploying major asset updates, run `npm run build` followed by `npm run preview` and inspect in Chrome DevTools (`F12` → **Network** → **Slow 4G** / **Fast 4G**).
+- Before pushing or deploying major asset updates, run `npm run build` followed by `npm run preview` to verify the exact production bundle locally.
