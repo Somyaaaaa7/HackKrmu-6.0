@@ -109,6 +109,13 @@ function SponsorsOrbitStage() {
 
       let idx = 0;
       const els = planetRefs.current.slice(0, N);
+      const baseTotal = PLANETS.reduce((s, p) => s + p.c, 0);
+      const counts = PLANETS.map((p) => p.c);
+      for (let rem = Math.max(0, N - baseTotal), rIdx = PLANETS.length - 1; rem > 0; rem--) {
+        counts[rIdx] += 1;
+        rIdx = rIdx > 2 ? rIdx - 1 : PLANETS.length - 1;
+      }
+
       PLANETS.forEach((P, i) => {
         const rx = rx0 + (rxMax - rx0) * P.u;
         const ry = ry0 + (ryMax - ry0) * P.u;
@@ -121,8 +128,9 @@ function SponsorsOrbitStage() {
         stage.insertBefore(ringEl, core);
 
         const sz = d * P.s;
-        const items = els.slice(idx, idx + P.c);
-        idx += P.c;
+        const cap = counts[i];
+        const items = els.slice(idx, idx + cap);
+        idx += cap;
 
         items.forEach((el) => {
           if (!el) return;

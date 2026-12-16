@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { EVENT_INFO, INSTAGRAM_URL, REGISTER_GOOGLE_FORM_URL } from "../config";
+import { EVENT_INFO, HERO_LOGOS, INSTAGRAM_URL, REGISTER_GOOGLE_FORM_URL } from "../config";
 import PixelWordmark from "../components/PixelWordmark";
 import CountdownTimer from "../components/CountdownTimer";
 import "./HomePage.css";
@@ -44,8 +44,28 @@ export default function HomePage({ progress = 0, totalPages = 8 }) {
         }
       : undefined;
 
+  const topLogosStyle =
+    absDelta > 0.002
+      ? {
+          transform: `translateX(-50%) scale(${(1 - metaK * 0.16).toFixed(4)})`,
+          opacity: Math.max(0, 1 - metaK * 1.25),
+        }
+      : undefined;
+
   return (
     <section className="home-page" aria-label="HACK KRMU 6.0 Hero">
+      <div className="home-top-logos" style={topLogosStyle}>
+        {HERO_LOGOS.map((item) => (
+          <img
+            key={item.alt}
+            src={item.src}
+            alt={item.alt}
+            className="home-top-logo"
+            decoding="async"
+          />
+        ))}
+      </div>
+
       <div className="home-hero-inner">
         <h1 className="sr-only">{EVENT_INFO.title}</h1>
         <div className="home-wordmark-wrap" style={wordmarkStyle}>

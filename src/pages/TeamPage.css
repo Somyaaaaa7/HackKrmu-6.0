@@ -111,10 +111,11 @@
 }
 
 .tm-group--quad {
-  top: 52.5%;
+  top: 52%;
+  width: min(1320px, 88vw);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(8px, 1.4dvh, 16px) clamp(24px, 4.5vw, 76px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.8vw, 26px);
   align-items: stretch;
   justify-items: center;
 }
@@ -136,9 +137,9 @@
 }
 
 .tm-card.is-compact {
-  width: clamp(256px, 23vw, 340px);
-  min-height: clamp(192px, 28dvh, 305px);
-  padding: clamp(10px, 1.3dvh, 16px) 18px clamp(11px, 1.4dvh, 16px);
+  width: 100%;
+  min-height: clamp(310px, 44dvh, 450px);
+  padding: clamp(16px, 2dvh, 22px) 16px clamp(18px, 2.2dvh, 24px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -181,8 +182,8 @@
 }
 
 .tm-card.is-compact .tm-ph {
-  height: clamp(102px, 16dvh, 186px);
-  margin-bottom: 8px;
+  height: clamp(180px, 26dvh, 275px);
+  margin-bottom: 14px;
 }
 
 .tm-card.is-active .tm-ph,
@@ -213,8 +214,24 @@
 }
 
 .tm-card.is-compact .tm-rl {
-  margin-bottom: 10px;
+  margin-bottom: 6px;
   font-size: clamp(10.5px, 0.9vw, 12px);
+}
+
+.tm-tel {
+  display: inline-block;
+  margin: 0 auto 10px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: clamp(10.5px, 0.9vw, 12px);
+  letter-spacing: 0.06em;
+  color: #e4e4e7;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.tm-tel:hover {
+  color: #ffffff;
+  text-decoration: underline;
 }
 
 .tm-lk {
@@ -238,9 +255,15 @@
   transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
 
+.tm-card.is-compact .tm-lk {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
 .tm-card.is-compact .tm-lk a {
-  padding: 6px 10px;
-  font-size: 10px;
+  padding: 6px 9px;
+  font-size: clamp(8.5px, 0.72vw, 10px);
+  white-space: nowrap;
 }
 
 .tm-lk a:hover {
@@ -334,6 +357,7 @@
   }
 
   .tm-group--quad {
+    top: 50%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 16px;
     width: min(690px, calc(100vw - 66px));
@@ -350,7 +374,7 @@
     min-height: 0;
     display: grid;
     grid-template-columns: 74px 1fr;
-    grid-template-rows: auto auto auto;
+    grid-template-rows: auto auto auto auto;
     column-gap: 12px;
     align-items: center;
     text-align: left;
@@ -371,7 +395,7 @@
   }
 
   .tm-card.is-compact .tm-ph {
-    grid-row: 1 / span 3;
+    grid-row: 1 / span 4;
     grid-column: 1;
     width: 74px;
     height: 74px;
@@ -398,12 +422,20 @@
   .tm-card.is-compact .tm-rl {
     grid-column: 2;
     font-size: 9.5px;
+    margin: 0 0 3px;
+  }
+
+  .tm-tel,
+  .tm-card.is-compact .tm-tel {
+    grid-column: 2;
     margin: 0 0 5px;
+    font-size: 9.5px;
   }
 
   .tm-card.is-compact .tm-lk {
     grid-column: 2;
     justify-content: flex-start;
+    flex-wrap: wrap;
     gap: 6px;
   }
 

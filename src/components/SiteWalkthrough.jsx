@@ -13,6 +13,9 @@ export default function SiteWalkthrough({
   teamRef,
   faqRef,
   onRailNavigateRef,
+  externalPause = false,
+  onWalkthroughStart,
+  onThemesExit,
 }) {
   const [promptVisible, setPromptVisible] = useState(false);
   const [running, setRunning] = useState(false);
@@ -24,6 +27,7 @@ export default function SiteWalkthrough({
 
   const runIdRef = useRef(0);
   const pausedRef = useRef(false);
+  const externalPauseRef = useRef(externalPause);
   const activeIndexRef = useRef(activeIndex);
   const stepIdxRef = useRef(0);
 
@@ -37,8 +41,9 @@ export default function SiteWalkthrough({
 
   useEffect(() => {
     pausedRef.current = paused;
-    timelineRef?.current?.setPaused?.(running && paused);
-  }, [paused, running, timelineRef]);
+    externalPauseRef.current = externalPause;
+    timelineRef?.current?.setPaused?.(running && (paused || externalPause));
+  }, [paused, externalPause, running, timelineRef]);
 
   const stopWalkthrough = useCallback(() => {
     runIdRef.current += 1;
@@ -138,6 +143,7 @@ export default function SiteWalkthrough({
   }, [phaseMode]);
 
   const startWalkthrough = useCallback(async () => {
+    onWalkthroughStart?.();
     setPromptVisible(false);
     setConfirmStopOpen(false);
     const myRunId = ++runIdRef.current;
@@ -167,7 +173,7 @@ export default function SiteWalkthrough({
             resolve("jump");
             return;
           }
-          if (!allowPause || !pausedRef.current) {
+          if (!externalPauseRef.current && (!allowPause || !pausedRef.current)) {
             elapsed += dt;
             if (elapsed >= ms) {
               clearInterval(id);
@@ -208,7 +214,12 @@ export default function SiteWalkthrough({
       setStepLabel(PAGES[idx]?.label || "");
       setPhaseMode("auto");
       jumpToPage(idx, durationMs);
-      return waitStep(durationMs + 260, token, false);
+      const settle = await waitStep(durationMs + 260, token, false);
+      if (settle !== "ok") return settle;
+      if (externalPauseRef.current) {
+        return waitUntil(() => !externalPauseRef.current, token);
+      }
+      return "ok";
     };
 
     const steps = [
@@ -240,6 +251,12 @@ export default function SiteWalkthrough({
       // 4: Timeline (Full Day 1 -> Full Day 2 -> Full Day 3 event-by-event!)
       async (token) => {
         if ((await glideTo(4, 1650, token)) !== "ok") return;
+        if (onThemesExit?.()) {
+          if ((await waitStep(90, token, false)) !== "ok") return;
+        }
+        if (externalPauseRef.current) {
+          if ((await waitUntil(() => !externalPauseRef.current, token)) !== "ok") return;
+        }
         let finishedDays = 0;
         let lastCompletedDay = -1;
         if (timelineRef?.current) {
@@ -333,12 +350,14 @@ export default function SiteWalkthrough({
     if (runIdRef.current === myRunId) {
       stopWalkthrough();
     }
-  }, [faqRef, galleryRef, jumpToPage, prizeRef, stopWalkthrough, teamRef, timelineRef]);
+  }, [faqRef, galleryRef, jumpToPage, onThemesExit, onWalkthroughStart, prizeRef, stopWalkthrough, teamRef, timelineRef]);
 
   if (!enabled) return null;
 
   const statusText =
-    phaseMode === "gallery-wait"
+    externalPause
+      ? "WAIT // SELECTION CRITERIA"
+      : phaseMode === "gallery-wait"
       ? "GALLERY"
       : phaseMode === "prizes-wait"
         ? "PRIZES"

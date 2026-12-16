@@ -50,6 +50,11 @@ function TeamMemberCard({ person, compact = false, setCardRef }) {
       />
       <h3>{person.name}</h3>
       <p className="tm-rl">{person.role}</p>
+      {person.phone ? (
+        <a className="tm-tel" href={`tel:${person.phone.replace(/\s+/g, "")}`}>
+          {person.phone}
+        </a>
+      ) : null}
       <div className="tm-lk">
         {person.linkedin ? (
           <a href={person.linkedin} target="_blank" rel="noopener noreferrer">
@@ -238,14 +243,25 @@ function TeamStageInner({ deltaRef, initialFromNext, spaceScrollRef, interceptSc
                 ? `translate3d(${(sx * spread).toFixed(1)}px, 0, 0) rotateY(${(-sx * out * 18).toFixed(1)}deg)`
                 : "none";
           } else if (item.kind === "quad") {
-            const sx = idx % 2 === 0 ? -1 : 1;
-            const sy = idx < 2 ? -1 : 1;
-            const spreadX = out * 240;
-            const spreadY = out * 140;
-            cardEl.style.transform =
-              out > 0.005
-                ? `translate3d(${(sx * spreadX).toFixed(1)}px, ${(sy * spreadY).toFixed(1)}px, 0)`
-                : "none";
+            const isHorizontalQuad = window.innerWidth > 959 && window.innerHeight > 540;
+            if (isHorizontalQuad) {
+              // 1x4 desktop row: left 2 glide left, right 2 glide right so camera zooms right through the center
+              const sx = idx < 2 ? -1 : 1;
+              const spreadX = out * (idx === 0 || idx === 3 ? 340 : 230);
+              cardEl.style.transform =
+                out > 0.005
+                  ? `translate3d(${(sx * spreadX).toFixed(1)}px, 0, 0) rotateY(${(-sx * out * 18).toFixed(1)}deg)`
+                  : "none";
+            } else {
+              const sx = idx % 2 === 0 ? -1 : 1;
+              const sy = idx < 2 ? -1 : 1;
+              const spreadX = out * 240;
+              const spreadY = out * 140;
+              cardEl.style.transform =
+                out > 0.005
+                  ? `translate3d(${(sx * spreadX).toFixed(1)}px, ${(sy * spreadY).toFixed(1)}px, 0)`
+                  : "none";
+            }
           } else {
             cardEl.style.transform = out > 0.005 ? `scale(${(1 + out * 0.35).toFixed(3)})` : "none";
           }

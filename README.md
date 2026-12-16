@@ -34,8 +34,10 @@ Everything editable is controlled from **one file**: `src/config.js` and numbere
 | **Google Form & Instagram Links** | `src/config.js` | `REGISTER_GOOGLE_FORM_URL`, `SELECT_PS_GOOGLE_FORM_URL`, `INSTAGRAM_URL` |
 | **Problem Statements PDF** | `src/assets/pdfs/ps.pdf` | Replace `ps.pdf` directly (wired via `PS_PDF_URL`) |
 | **Become a Sponsor Brochure PDF** | `src/assets/pdfs/sponsor.pdf` | Replace `sponsor.pdf` directly (wired via `SPONSOR_PDF_URL`) |
+| **Selection Criteria PDF** | `src/assets/pdfs/selection-criteria.pdf` | Replace `selection-criteria.pdf` directly (wired via `SELECTION_CRITERIA_PDF_URL`) |
 | **About Us Text, Stats & Photo** | `src/config.js` + `src/assets/about/1.jpg` | `ABOUT_INFO` + replace `1.jpg` |
-| **Sponsor Logos & Solar Orbit** | `src/assets/sponsors/` + `src/config.js` | Drop `1.png`, `2.png`... and edit `PAID_SPONSORS` / `ORBIT_SPONSORS` |
+| **Sponsor Logos & Solar Orbit** | `src/assets/sponsors/` + `src/config.js` | Drop named logos (`azure.png`, `codingninjas.png`, ...) and set `logo` in `PAID_SPONSORS` / `ORBIT_SPONSORS` |
+| **Top Header Logos (Home Only)** | `src/assets/logos/` + `src/config.js` | `HackKrmuLogo.jpeg` & `krmu-banner.png` (`HERO_LOGOS`) |
 | **Hackathon Themes (6 Tracks)** | `src/config.js` | `THEMES_LIST` |
 | **Timeline Schedule (Day 1–3)** | `src/config.js` | `TIMELINE_DAYS` |
 | **Gallery Photos & Captions** | `src/assets/gallery/` + `src/config.js` | Drop `1.jpg`, `2.jpg`... or edit `GALLERY_IMAGES` |
@@ -53,12 +55,16 @@ All user-replaceable photos and PDFs use simple numbered filenames:
 ```text
 src/assets/
 ├── pdfs/
-│   ├── ps.pdf            # Official Problem Statements PDF ("VIEW PS")
-│   └── sponsor.pdf       # Sponsorship Brochure PDF ("Become a Sponsor")
+│   ├── ps.pdf                  # Official Problem Statements PDF ("VIEW PS")
+│   ├── sponsor.pdf             # Sponsorship Brochure PDF ("Become a Sponsor")
+│   └── selection-criteria.pdf  # Selection Criteria PDF (Themes popup)
 ├── about/
 │   └── 1.jpg             # About Us photo
+├── logos/
+│   ├── HackKrmuLogo.jpeg # Top-center logo 1 (Home page only)
+│   └── krmu-banner.png   # Top-center logo 2 (Home page only)
 ├── gallery/              # Drop 1.jpg, 2.jpg, 3.jpg ... (auto-loaded by number)
-├── sponsors/             # Drop 1.png, 2.png, 3.png ... (auto-loaded by number)
+├── sponsors/             # Drop named partner logos (azure.png, codingninjas.png, ...)
 ├── team/
 │   ├── 1.jpg             # Convenor 1 (Prof.(Dr.) Shweta Bansal)
 │   ├── 2.jpg             # Convenor 2 (Dr. Amar Saraswat)

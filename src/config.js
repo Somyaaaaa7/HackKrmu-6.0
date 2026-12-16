@@ -1,6 +1,9 @@
 import aboutPhoto1 from "./assets/about/1.jpg";
+import hackKrmuLogo from "./assets/logos/HackKrmuLogo.jpeg";
+import krmuBannerLogo from "./assets/logos/krmu-banner.png";
 import psPdf from "./assets/pdfs/ps.pdf";
 import sponsorPdf from "./assets/pdfs/sponsor.pdf";
+import selectionCriteriaPdf from "./assets/pdfs/selection-criteria.pdf";
 import teamPhoto1 from "./assets/team/1.jpg";
 import teamPhoto2 from "./assets/team/2.jpg";
 import teamPhoto3 from "./assets/team/3.jpg";
@@ -16,7 +19,7 @@ const GALLERY_FILES = import.meta.glob("./assets/gallery/*.{jpg,jpeg,png,webp}",
   import: "default",
 });
 
-// Auto-loads numbered logos placed in src/assets/sponsors/ (e.g. 1.png, 2.png, ...)
+// Auto-loads sponsor logos placed in src/assets/sponsors/ by exact name (e.g. azure.png, codingninjas.png)
 const SPONSOR_FILES = import.meta.glob("./assets/sponsors/*.{png,jpg,jpeg,webp,svg}", {
   eager: true,
   import: "default",
@@ -26,6 +29,20 @@ function findNumberedAsset(globMap, num) {
   const re = new RegExp(`/${num}\\.(jpg|jpeg|png|webp|svg)$`, "i");
   const entry = Object.entries(globMap).find(([path]) => re.test(path));
   return entry ? entry[1] : "";
+}
+
+function findNamedAsset(globMap, nameOrFile) {
+  const raw = String(nameOrFile || "").trim().toLowerCase();
+  if (!raw) return "";
+  const clean = raw.split(/[\\/]/).pop();
+  for (const [path, modUrl] of Object.entries(globMap)) {
+    const file = path.split("/").pop().toLowerCase();
+    const stem = file.replace(/\.[^.]+$/, "");
+    if (file === clean || stem === clean || (file.length >= 5 && raw.endsWith(file))) {
+      return modUrl;
+    }
+  }
+  return "";
 }
 
 export function resolveGalleryPhoto(entry) {
@@ -43,10 +60,11 @@ export function resolveGalleryPhoto(entry) {
 
 export function resolveSponsorLogo(logo) {
   if (!logo) return "";
-  if (typeof logo === "number" || /^\d+$/.test(String(logo))) {
-    return findNumberedAsset(SPONSOR_FILES, logo);
+  const str = String(logo).trim();
+  if (str.startsWith("http") || str.startsWith("/") || str.startsWith("data:")) {
+    return str;
   }
-  return logo;
+  return findNamedAsset(SPONSOR_FILES, str);
 }
 
 /* =================================================
@@ -75,10 +93,10 @@ export const WARNING_HOURS = 24;
 
 // Registration Google Form link (Home page "Register Now" button)
 export const REGISTER_GOOGLE_FORM_URL =
-  "https://docs.google.com/forms/d/e/1FAIpQLSekNZkQk8vGmiZZz-RSnHlS4CRsi9BSIocWHc1n5kMMy3dREg/viewform?usp=sharing&ouid=101410070918072268617";
+  "https://unstop.com/hackathons/hack-krmu-60-kr-mangalam-university-1867659x`";
 
 // Official Instagram profile link (Home page Instagram button beside Register Now)
-export const INSTAGRAM_URL = "https://www.instagram.com/hackkrmu";
+export const INSTAGRAM_URL = "https://www.instagram.com/hackkrmu.official?fqnt=bnp4bzV0MGZjenNn";
 
 // Problem Statements PDF (src/assets/pdfs/ps.pdf)
 export const PS_PDF_URL = psPdf;
@@ -90,11 +108,19 @@ export const SELECT_PS_GOOGLE_FORM_URL =
 // Sponsorship Brochure PDF (src/assets/pdfs/sponsor.pdf — opens on "Become a Sponsor")
 export const SPONSOR_PDF_URL = sponsorPdf;
 
+// Selection Criteria PDF (src/assets/pdfs/selection-criteria.pdf — shown after leaving Themes)
+export const SELECTION_CRITERIA_PDF_URL = selectionCriteriaPdf;
+
 /* =================================================
 🔴 CHANGE HERO & ABOUT US CONTENT HERE
 -------------------------------------------------
 - Replace src/assets/about/1.jpg to update the About Us photo
 ================================================= */
+
+export const HERO_LOGOS = [
+  { src: hackKrmuLogo, alt: "Hack KRMU 6.0" },
+  { src: krmuBannerLogo, alt: "K.R. Mangalam University" },
+];
 
 export const EVENT_INFO = {
   title: "HACK KRMU 6.0",
@@ -138,7 +164,8 @@ export const PAGE_SCROLL_STEP = 900;
 /* =================================================
 🔴 CHANGE SPONSORS HERE
 -------------------------------------------------
-- Drop 1.png, 2.png, 3.png... inside src/assets/sponsors/
+- Drop named logos (e.g. IFFCO.png, codingninjas.png) inside src/assets/sponsors/
+  and set `logo: "IFFCO.png"` (just the filename, or `"src/assets/sponsors/IFFCO.png"`) below.
   (PAID_SPONSORS = fixed glowing row, ORBIT_SPONSORS = orbiting planets)
 - Replace src/assets/pdfs/sponsor.pdf for Become a Sponsor
 ================================================= */
@@ -146,11 +173,11 @@ export const PAGE_SCROLL_STEP = 900;
 export const SPONSORS_CTA_URL = SPONSOR_PDF_URL;
 
 export const PAID_SPONSORS = [
-  { name: "IFFCO", url: "https://www.iffco.in/en/corporate", logo: "" },
-  { name: "Suzuki", url: "https://www.suzuki.co.in", logo: "" },
-  { name: "PASCO", url: "https://www.pasco.com", logo: "" },
-  { name: "91mobiles Tech Tribe", url: "https://www.91mobiles.com", logo: "" },
-  { name: "Avishkaar", url: "https://avishkaar.cc", logo: "" },
+  { name: "IFFCO", url: "https://www.iffco.in/en/corporate", logo: "iffco.png" },
+  { name: "Suzuki", url: "https://www.suzuki.co.in", logo: "suzuki.png" },
+  { name: "91mobiles Tech Tribe", url: "https://www.91mobiles.com", logo: "91.png" },
+  { name: "OMI", url: "https://www.omi.me", logo: "omi.png" },
+  { name: "Avishkaar", url: "https://avishkaar.cc", logo: "avishkaar.png" },
 ];
 
 export const ORBIT_SPONSORS = [
@@ -297,8 +324,9 @@ export const CO_CONVENORS = [
 export const TEAM = [
   {
     name: "Krish Agarwal",
-    role: "Event Lead & Operations ",
+    role: "Event Lead & Operations Lead ",
     photo: teamPhoto3,
+    phone: "+91 93101 89324",
     linkedin: "https://www.linkedin.com/in/krish-agarwal-140920301?utm_source=share_via&utm_content=profile&utm_medium=member_ios",
     instagram: "https://www.instagram.com/_aggarwal_krish_?jplx=MXJ4djRoNmdqcHgxbA==",
   },
@@ -306,6 +334,7 @@ export const TEAM = [
     name: "Somya Sharma",
     role: "Event & Technical Lead",
     photo: teamPhoto4,
+    phone: "+91 9205038742",
     linkedin: "https://www.linkedin.com/in/somya-sharma-486a22305?utm_source=share_via&utm_content=profile&utm_medium=member_ios",
     instagram: "https://www.instagram.com/somyaaaaa.7?evlk=ZXAzbGU0N3I5emt2&utm_source=qr",
   },
@@ -368,7 +397,7 @@ export const FAQS_LIST = [
   },
   {
     q: "I have more questions. Who can I contact?",
-    a: "Reach out to our Convenors or Organising Team directly through their LinkedIn and Instagram profiles listed in the Our Team section.",
+    a: "Reach out to our Organising Team — Krish (+91 93101 89324) or Somya (+91 9205038742) — or message us via LinkedIn and Instagram in the Our Team section.",
   },
 ];
 
