@@ -2101,9 +2101,9 @@ function GallerySlabsRig({ galleryRef }) {
     }
 
     const homeZ = Math.max(
-      (assets.rows * GAL_SY + 3.4) / (2 * GAL_TN),
-      (assets.cols * GAL_SX + 2.2) / (2 * GAL_TN * asp),
-      11.5
+      (assets.rows * GAL_SY + 4.1) / (2 * GAL_TN),
+      (assets.cols * GAL_SX + 5.2) / (2 * GAL_TN * asp),
+      12.4
     );
     const nearZ = Math.max(4.4, (GAL_FH + 0.22) / 2 / GAL_TN / 0.62, (GAL_FW + 0.22) / 2 / GAL_TN / asp / 0.78);
 
@@ -2112,8 +2112,8 @@ function GallerySlabsRig({ galleryRef }) {
       assets.camPos.set(p.x, p.y, p.z + nearZ);
       assets.camLook.copy(p);
     } else {
-      assets.camPos.set(0, 0.12, homeZ);
-      assets.camLook.set(0, 0.12, 0);
+      assets.camPos.set(0.28, 0.12, homeZ);
+      assets.camLook.set(0.28, 0.12, 0);
     }
     ctrl.camPos = assets.camPos;
     ctrl.camLook = assets.camLook;

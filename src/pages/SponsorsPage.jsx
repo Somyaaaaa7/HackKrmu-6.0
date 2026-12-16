@@ -63,28 +63,35 @@ function SponsorsOrbitStage() {
     const layout = () => {
       W = stage.clientWidth || 320;
       const vh = window.innerHeight || 720;
-      const parent = stage.parentElement;
-      const siblingsH = parent
-        ? Array.from(parent.children).reduce(
-            (sum, ch) => (ch === stage.parentElement ? sum : ch.contains(stage) ? sum : sum + ch.getBoundingClientRect().height),
-            0
-          )
-        : 200;
-      const chromeReserve = vh <= 540 ? 46 : vh <= 760 ? 66 : 86;
-      const availH = Math.max(150, vh - siblingsH - chromeReserve);
+      const parent = stage.closest(".sponsors-container") || stage.parentElement;
+      const pageEl = stage.closest(".sponsors-page");
+      const pageCs = pageEl ? getComputedStyle(pageEl) : null;
+      const contCs = parent ? getComputedStyle(parent) : null;
+      const wrapCs = stage.parentElement ? getComputedStyle(stage.parentElement) : null;
+      const padV =
+        (parseFloat(pageCs?.paddingTop) || 14) + (parseFloat(pageCs?.paddingBottom) || 14);
+      const rowGap = parseFloat(contCs?.rowGap || contCs?.gap) || 10;
+      const wrapMt = parseFloat(wrapCs?.marginTop) || 0;
+      const children = parent ? Array.from(parent.children) : [];
+      const siblingsH = children.reduce(
+        (sum, ch) => (ch.contains(stage) ? sum : sum + ch.offsetHeight),
+        0
+      );
+      const totalGaps = rowGap * Math.max(0, children.length - 1) + wrapMt;
+      const availH = Math.max(150, vh - siblingsH - padV - totalGaps - 20);
 
       const d =
         W < 600
           ? Math.min(46, Math.max(34, W * 0.115))
           : vh <= 540
-            ? Math.min(40, Math.max(28, availH / 5.4))
-            : Math.min(54, Math.max(38, Math.min(W / 17.5, availH / 6.6)));
+            ? Math.min(38, Math.max(28, availH / 5.6))
+            : Math.min(52, Math.max(36, Math.min(W / 18, availH / 7.2)));
 
-      const maxRyByH = Math.max(46, (availH - d * 1.38 - 12) / 2);
+      const maxRyByH = Math.max(42, (availH - d * 1.56 - 10) / 2);
       const coreD = Math.min(
-        d * (W < 600 ? 1.75 : 2.0),
+        d * (W < 600 ? 1.75 : 1.95),
         W * 0.22,
-        Math.max(44, maxRyByH * 0.72)
+        Math.max(42, maxRyByH * 0.72)
       );
 
       const rx0 = Math.max(coreD / 2 + d * 0.65, W * 0.085);
@@ -93,7 +100,7 @@ function SponsorsOrbitStage() {
       const ryMax = Math.min(rxMax * tilt, maxRyByH);
       const ry0 = Math.min(ryMax - 20, Math.max(coreD / 2 + d * 0.42, ryMax * 0.28));
 
-      H = Math.round(2 * (ryMax + d * 0.68) + 12);
+      H = Math.round(2 * (ryMax + d * 0.76) + 10);
       stage.style.height = `${H}px`;
 
       stage.querySelectorAll(".sp-ring,.sp-rock").forEach((el) => el.remove());
@@ -173,9 +180,15 @@ function SponsorsOrbitStage() {
       core.style.fontSize = `${Math.max(6.4, coreD * 0.095)}px`;
     };
 
+    let disposed = false;
     layout();
+    const rafLayout = requestAnimationFrame(() => !disposed && layout());
+    document.fonts?.ready?.then(() => !disposed && layout());
     const ro = typeof ResizeObserver === "function" ? new ResizeObserver(layout) : null;
     ro?.observe(stage);
+    if (stage.parentElement) ro?.observe(stage.parentElement);
+    const containerEl = stage.closest(".sponsors-container");
+    if (containerEl && containerEl !== stage.parentElement) ro?.observe(containerEl);
     window.addEventListener("resize", layout);
 
     let angle = 0;
@@ -219,6 +232,8 @@ function SponsorsOrbitStage() {
 
     rafId = requestAnimationFrame(frame);
     return () => {
+      disposed = true;
+      cancelAnimationFrame(rafLayout);
       cancelAnimationFrame(rafId);
       ro?.disconnect();
       window.removeEventListener("resize", layout);
