@@ -21,9 +21,9 @@ const EARTH_APPEAR = 2.35; // Earth sphere emerges smoothly in space
 const ROCKET_START = 2.45; // Rocket ONLY appears after flying completely through "VENUE?"
 const ROCKET_END = 5.1; // Rocket enters Earth's atmosphere
 const ZOOM_START = 4.3; // Smooth pixel-matched Google Earth zoom starts
-const ZOOM_END = 9.5; // Reaches campus zoom cleanly (~11.5 keyframes/sec interpolated to 60/120fps)
-const CAMPUS_FADE_START = 8.85; // Seamless overlap into campus hero photo
-const CAMPUS_FADE_END = 9.7; // Settles cleanly onto K.R. Mangalam University hero photo
+const ZOOM_END = 9.5; // Reaches final satellite campus frame (frame_059) cleanly
+const CAMPUS_FADE_START = 10.0; // Half-second (0.5s) pause on final satellite view before smooth campus reveal
+const CAMPUS_FADE_END = 11.2; // Smooth dissolve + gentle zoom-settle onto K.R. Mangalam University hero photo
 
 // Measured inter-frame optical scale factors (frame[i] -> frame[i+1]) from Google Earth Studio footage
 // so consecutive keyframes overlap pixel-for-pixel during sub-frame interpolation (zero stepping/jitter)
@@ -427,9 +427,10 @@ export default function VenuePage({ progress = 0, totalPages = 10, onOpaqueChang
         }
 
         const earthOpacity = earthFadeIn * (1 - campusMix);
-        // True exponential optical zoom aligned with each keyframe pair (FRAME_SCALES[fLo])
+        // True exponential optical zoom aligned with each keyframe pair (FRAME_SCALES[fLo]),
+        // plus gentle forward push during the final satellite-to-campus crossfade
         const stepScale = FRAME_SCALES[fLo] ?? 1.05;
-        const scaleA = Math.pow(stepScale, fFrac);
+        const scaleA = Math.pow(stepScale, fFrac) * (1 + campusMix * 0.06);
         ctx.save();
         if (scaleA > 1.0001) {
           ctx.translate(cx, cy);

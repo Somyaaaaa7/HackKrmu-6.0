@@ -75,10 +75,6 @@ export default function GalleryPage({ progress = 0, totalPages = 10, galleryRef 
         </div>
       </header>
 
-      <p className={`gl-hint ${activeItem ? "hide" : ""}`}>
-        (CLICK A FRAME FOR ORIGINAL COLOR &amp; ZOOM.)
-      </p>
-
       <aside className={`gl-panel ${activeItem ? "on" : ""}`} aria-label="Gallery navigation">
         <span className="corner-tick tl" aria-hidden="true" />
         <span className="corner-tick tr" aria-hidden="true" />
