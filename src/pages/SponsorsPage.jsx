@@ -78,16 +78,16 @@ function SponsorsOrbitStage() {
         0
       );
       const totalGaps = rowGap * Math.max(0, children.length - 1) + wrapMt;
-      const availH = Math.max(150, vh - siblingsH - padV - totalGaps - 20);
+      const availH = Math.max(88, vh - siblingsH - padV - totalGaps - 34);
 
       const d =
         W < 600
-          ? Math.min(46, Math.max(34, W * 0.115))
+          ? Math.min(46, Math.max(30, W * 0.115))
           : vh <= 540
-            ? Math.min(38, Math.max(28, availH / 5.6))
-            : Math.min(52, Math.max(36, Math.min(W / 18, availH / 7.2)));
+            ? Math.min(38, Math.max(24, availH / 5.8))
+            : Math.min(52, Math.max(34, Math.min(W / 18, availH / 7.4)));
 
-      const maxRyByH = Math.max(42, (availH - d * 1.56 - 10) / 2);
+      const maxRyByH = Math.max(26, (availH - d * 1.56 - 10) / 2);
       const coreD = Math.min(
         d * (W < 600 ? 1.75 : 1.95),
         W * 0.22,

@@ -6,6 +6,11 @@ const TOTAL_SPAN = TOTAL_PAGES * PAGE_SCROLL_STEP;
 const mod = (n, m) => ((n % m) + m) % m;
 
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeInOutGlide = (t) => {
+  const c = easeInOutCubic(t);
+  const s = -(Math.cos(Math.PI * t) - 1) / 2;
+  return 0.45 * c + 0.55 * s;
+};
 const smoothstep01 = (t) => {
   const c = Math.max(0, Math.min(1, t));
   return c * c * (3 - 2 * c);
@@ -62,7 +67,7 @@ export function useSpaceScroll() {
     const duration =
       typeof customDurationMs === "number"
         ? customDurationMs
-        : Math.min(2800, Math.max(750, Math.abs(delta) * 580));
+        : Math.min(3200, Math.max(950, Math.abs(delta) * 720));
     glideRef.current = {
       startCur: pageCurRef.current,
       startSpaceTarget: spaceScrollRef.current.target,
@@ -134,7 +139,7 @@ export function useSpaceScroll() {
       const g = glideRef.current;
       if (g) {
         const rawT = Math.min(1, (now - g.startTime) / g.duration);
-        const eased = easeInOutCubic(rawT);
+        const eased = easeInOutGlide(rawT);
         pageCurRef.current = g.startCur + g.pxDelta * eased;
         pageTargetRef.current = pageCurRef.current;
         spaceScrollRef.current.target = g.startSpaceTarget + g.pxDelta * eased;

@@ -4,7 +4,6 @@ import RocketRail from "./components/RocketRail";
 import IntroCountdown from "./components/IntroCountdown";
 import LandscapeWarning, { isPortraitPhone } from "./components/LandscapeWarning";
 import SiteWalkthrough from "./components/SiteWalkthrough";
-import SelectionCriteriaModal from "./components/SelectionCriteriaModal";
 import HomePage from "./pages/HomePage";
 import AboutPage from "./pages/AboutPage";
 import SponsorsPage from "./pages/SponsorsPage";
@@ -31,19 +30,6 @@ export default function App() {
   const [readyToStart, setReadyToStart] = useState(() => !isPortraitPhone());
   const [introDone, setIntroDone] = useState(false);
   const [venueOpaque, setVenueOpaque] = useState(false);
-  const [criteriaOpen, setCriteriaOpen] = useState(false);
-  const visitedThemesRef = useRef(false);
-  const criteriaShownRef = useRef(false);
-
-  useEffect(() => {
-    if (!readyToStart || !introDone) return;
-    if (activeIndex === 3) {
-      visitedThemesRef.current = true;
-    } else if (visitedThemesRef.current && !criteriaShownRef.current) {
-      criteriaShownRef.current = true;
-      setCriteriaOpen(true);
-    }
-  }, [readyToStart, introDone, activeIndex]);
 
   useEffect(() => {
     const syncOrientation = () => {
@@ -130,23 +116,10 @@ export default function App() {
           timelineRef={timelineRef}
           galleryRef={galleryRef}
           prizeRef={prizeRef}
+          themeRef={themeRef}
           teamRef={teamRef}
           faqRef={faqRef}
           onRailNavigateRef={onRailNavigateRef}
-          externalPause={criteriaOpen}
-          onWalkthroughStart={() => {
-            visitedThemesRef.current = false;
-            criteriaShownRef.current = false;
-            setCriteriaOpen(false);
-          }}
-          onThemesExit={() => {
-            if (!criteriaShownRef.current) {
-              criteriaShownRef.current = true;
-              setCriteriaOpen(true);
-              return true;
-            }
-            return false;
-          }}
         />
 
         <span className="corner-mark" aria-hidden="true">(SS)</span>
@@ -159,10 +132,6 @@ export default function App() {
           onLandscapeReady={() => setReadyToStart(true)}
           onDismiss={() => setReadyToStart(true)}
         />
-      )}
-
-      {criteriaOpen && (
-        <SelectionCriteriaModal onClose={() => setCriteriaOpen(false)} />
       )}
     </>
   );

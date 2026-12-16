@@ -1844,9 +1844,11 @@ function getGalleryGridConfig() {
   const vw = typeof window !== "undefined" ? window.innerWidth : 1280;
   const vh = typeof window !== "undefined" ? window.innerHeight : 720;
   const isSmall = vw < 900 || vh < 560;
-  return isSmall
-    ? { cols: 3, sx: 3.85, sy: 2.95, isSmall: true }
-    : { cols: 6, sx: GAL_SX, sy: GAL_SY, isSmall: false };
+  if (!isSmall) {
+    return { cols: 6, sx: GAL_SX, sy: GAL_SY, isSmall: false };
+  }
+  const cols = vw > vh && vh < 560 ? 6 : 4;
+  return { cols, sx: 3.9, sy: 3.1, isSmall: true };
 }
 
 const galleryPhotoVert =

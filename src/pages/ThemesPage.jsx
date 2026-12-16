@@ -3,6 +3,7 @@ import {
   PS_PDF_URL,
   PS_REVEAL_DATE,
   SELECT_PS_GOOGLE_FORM_URL,
+  SELECTION_CRITERIA_PDF_URL,
 } from "../config";
 import { PixelHeading } from "../components/PixelWordmark";
 import { getPageTransition } from "../hooks/useSpaceScroll";
@@ -150,9 +151,19 @@ function PsRocksOverlay({ psRef }) {
             : `(Crack the rock open • ${clicks} / 6)`}
         </p>
       ) : (
-        <button type="button" className="ps3d-replay" onClick={triggerReplay}>
-          Replay
-        </button>
+        <div className="ps3d-bottom-actions">
+          <a
+            href={SELECTION_CRITERIA_PDF_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ps3d-criteria-btn"
+          >
+            SELECTION CRITERIA PDF &#8599;
+          </a>
+          <button type="button" className="ps3d-replay" onClick={triggerReplay}>
+            Replay
+          </button>
+        </div>
       )}
     </div>
   );
@@ -176,7 +187,35 @@ export default function ThemesPage({ progress = 0, totalPages = 10, psRef, theme
 
   const absDelta = Math.abs(delta);
   const isVisible = absDelta < 0.78;
+  const isLanded = absDelta < 0.35;
   const isRevealed = timeLeft.total <= 0;
+  const [criteriaToastOpen, setCriteriaToastOpen] = useState(false);
+  const toastShownForVisitRef = useRef(false);
+
+  const closeCriteriaNotice = useCallback(() => {
+    setCriteriaToastOpen(false);
+    if (themeRef?.current) {
+      themeRef.current.noticeOpen = false;
+    }
+  }, [themeRef]);
+
+  useEffect(() => {
+    if (isLanded) {
+      if (!toastShownForVisitRef.current) {
+        toastShownForVisitRef.current = true;
+        setCriteriaToastOpen(true);
+        if (themeRef?.current) {
+          themeRef.current.noticeOpen = true;
+        }
+      }
+    } else {
+      toastShownForVisitRef.current = false;
+      setCriteriaToastOpen(false);
+      if (themeRef?.current) {
+        themeRef.current.noticeOpen = false;
+      }
+    }
+  }, [isLanded, themeRef]);
 
   useEffect(() => {
     const ctrl = themeRef?.current;
@@ -184,7 +223,9 @@ export default function ThemesPage({ progress = 0, totalPages = 10, psRef, theme
     ctrl.active = isVisible;
     ctrl.delta = delta;
     ctrl.isRevealed = isRevealed;
-  }, [themeRef, isVisible, delta, isRevealed]);
+    ctrl.noticeOpen = criteriaToastOpen;
+    ctrl.closeNotice = closeCriteriaNotice;
+  }, [themeRef, isVisible, delta, isRevealed, criteriaToastOpen, closeCriteriaNotice]);
 
   if (!isVisible) {
     return null;
@@ -228,14 +269,48 @@ export default function ThemesPage({ progress = 0, totalPages = 10, psRef, theme
               <span>{timeLeft.sec}</span>
             </div>
 
-            <p className="ps-locked-note">
-              (Problem statements unlock automatically when the timer reaches 00:00:00:00.)
-            </p>
+            <a
+              href={SELECTION_CRITERIA_PDF_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ps-criteria-btn"
+            >
+              SELECTION CRITERIA PDF &#8599;
+            </a>
           </div>
         ) : (
           <PsRocksOverlay psRef={psRef} />
         )}
       </div>
+
+      {criteriaToastOpen && (
+        <div className="themes-toast" role="dialog" aria-label="Selection criteria notice">
+          <span className="corner-tick tl" aria-hidden="true" />
+          <span className="corner-tick tr" aria-hidden="true" />
+          <span className="corner-tick bl" aria-hidden="true" />
+          <span className="corner-tick br" aria-hidden="true" />
+
+          <button
+            type="button"
+            className="themes-toast-close"
+            onClick={closeCriteriaNotice}
+            aria-label="Close selection criteria notice"
+          >
+            &times;
+          </button>
+
+          <p className="themes-toast-kicker">{"{ NOTICE }"}</p>
+          <p className="themes-toast-msg">Make sure to read the Selection Criteria</p>
+          <a
+            href={SELECTION_CRITERIA_PDF_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="themes-toast-link"
+          >
+            OPEN PDF &#8599;
+          </a>
+        </div>
+      )}
     </section>
   );
 }

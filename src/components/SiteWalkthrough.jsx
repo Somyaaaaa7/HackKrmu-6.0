@@ -10,12 +10,10 @@ export default function SiteWalkthrough({
   timelineRef,
   galleryRef,
   prizeRef,
+  themeRef,
   teamRef,
   faqRef,
   onRailNavigateRef,
-  externalPause = false,
-  onWalkthroughStart,
-  onThemesExit,
 }) {
   const [promptVisible, setPromptVisible] = useState(false);
   const [running, setRunning] = useState(false);
@@ -27,7 +25,6 @@ export default function SiteWalkthrough({
 
   const runIdRef = useRef(0);
   const pausedRef = useRef(false);
-  const externalPauseRef = useRef(externalPause);
   const activeIndexRef = useRef(activeIndex);
   const stepIdxRef = useRef(0);
 
@@ -41,9 +38,8 @@ export default function SiteWalkthrough({
 
   useEffect(() => {
     pausedRef.current = paused;
-    externalPauseRef.current = externalPause;
-    timelineRef?.current?.setPaused?.(running && (paused || externalPause));
-  }, [paused, externalPause, running, timelineRef]);
+    timelineRef?.current?.setPaused?.(running && paused);
+  }, [paused, running, timelineRef]);
 
   const stopWalkthrough = useCallback(() => {
     runIdRef.current += 1;
@@ -143,7 +139,6 @@ export default function SiteWalkthrough({
   }, [phaseMode]);
 
   const startWalkthrough = useCallback(async () => {
-    onWalkthroughStart?.();
     setPromptVisible(false);
     setConfirmStopOpen(false);
     const myRunId = ++runIdRef.current;
@@ -173,7 +168,7 @@ export default function SiteWalkthrough({
             resolve("jump");
             return;
           }
-          if (!externalPauseRef.current && (!allowPause || !pausedRef.current)) {
+          if (!allowPause || !pausedRef.current) {
             elapsed += dt;
             if (elapsed >= ms) {
               clearInterval(id);
@@ -214,12 +209,7 @@ export default function SiteWalkthrough({
       setStepLabel(PAGES[idx]?.label || "");
       setPhaseMode("auto");
       jumpToPage(idx, durationMs);
-      const settle = await waitStep(durationMs + 260, token, false);
-      if (settle !== "ok") return settle;
-      if (externalPauseRef.current) {
-        return waitUntil(() => !externalPauseRef.current, token);
-      }
-      return "ok";
+      return waitStep(durationMs + 340, token, false);
     };
 
     const steps = [
@@ -229,34 +219,42 @@ export default function SiteWalkthrough({
         setStepIdx(0);
         setStepLabel(PAGES[0].label);
         if (activeIndexRef.current !== 0) {
-          if ((await glideTo(0, 1400, token)) !== "ok") return;
+          if ((await glideTo(0, 1950, token)) !== "ok") return;
         }
-        await waitStep(3000, token);
+        await waitStep(3800, token);
       },
       // 1: About
       async (token) => {
-        if ((await glideTo(1, 1650, token)) !== "ok") return;
-        await waitStep(4500, token);
+        if ((await glideTo(1, 2300, token)) !== "ok") return;
+        await waitStep(5800, token);
       },
       // 2: Sponsors
       async (token) => {
-        if ((await glideTo(2, 1650, token)) !== "ok") return;
-        await waitStep(4000, token);
+        if ((await glideTo(2, 2300, token)) !== "ok") return;
+        await waitStep(5200, token);
       },
-      // 3: Themes
+      // 3: Themes (Pause until visitor clicks the Selection Criteria notice × cross)
       async (token) => {
-        if ((await glideTo(3, 1650, token)) !== "ok") return;
-        await waitStep(4200, token);
+        if ((await glideTo(3, 2300, token)) !== "ok") return;
+        await waitStep(180, token, false);
+        if (themeRef?.current?.noticeOpen) {
+          setPhaseMode("themes-wait");
+          const waitCont = continueSignalRef.current;
+          const dismissed = await waitUntil(
+            () => !themeRef?.current?.noticeOpen || continueSignalRef.current !== waitCont,
+            token
+          );
+          if (themeRef?.current?.noticeOpen) {
+            themeRef?.current?.closeNotice?.();
+          }
+          setPhaseMode("auto");
+          if (dismissed !== "ok") return;
+        }
+        await waitStep(3800, token);
       },
       // 4: Timeline (Full Day 1 -> Full Day 2 -> Full Day 3 event-by-event!)
       async (token) => {
-        if ((await glideTo(4, 1650, token)) !== "ok") return;
-        if (onThemesExit?.()) {
-          if ((await waitStep(90, token, false)) !== "ok") return;
-        }
-        if (externalPauseRef.current) {
-          if ((await waitUntil(() => !externalPauseRef.current, token)) !== "ok") return;
-        }
+        if ((await glideTo(4, 2300, token)) !== "ok") return;
         let finishedDays = 0;
         let lastCompletedDay = -1;
         if (timelineRef?.current) {
@@ -272,8 +270,8 @@ export default function SiteWalkthrough({
       },
       // 5: Gallery (Auto-pause so viewer explores freely; resumes when Next/Resume is clicked)
       async (token) => {
-        if ((await glideTo(5, 1650, token)) !== "ok") return;
-        if ((await waitStep(750, token, false)) !== "ok") return;
+        if ((await glideTo(5, 2300, token)) !== "ok") return;
+        if ((await waitStep(900, token, false)) !== "ok") return;
 
         setPhaseMode("gallery-wait");
         setPaused(true);
@@ -287,13 +285,13 @@ export default function SiteWalkthrough({
         pausedRef.current = false;
         galleryRef?.current?.onSelect?.(-1);
         if (runIdRef.current === myRunId && signalRef.current === token) {
-          await waitStep(400, token, false);
+          await waitStep(450, token, false);
         }
       },
       // 6: Prizes (Wait for 5,00,000+ arrival, pause for user's 6 clicks, admire prizes, then continue)
       async (token) => {
-        if ((await glideTo(6, 1650, token)) !== "ok") return;
-        if ((await waitStep(2500, token)) !== "ok") return;
+        if ((await glideTo(6, 2300, token)) !== "ok") return;
+        if ((await waitStep(3200, token)) !== "ok") return;
 
         if (!prizeRef?.current?.broken) {
           setPhaseMode("prizes-wait");
@@ -302,30 +300,30 @@ export default function SiteWalkthrough({
           if (breakRes !== "ok") return;
         }
         // Hold so viewer sees 3rd -> 2nd -> 1st prize rocks & 5 Track Prizes clearly
-        await waitStep(5600, token);
+        await waitStep(6600, token);
       },
       // 7: Our Team (Slow showcase through CONVENORS -> Co-Convenor -> Organising Team 2x2)
       async (token) => {
-        if ((await glideTo(7, 1650, token)) !== "ok") return;
-        if ((await waitStep(1750, token)) !== "ok") return;
+        if ((await glideTo(7, 2300, token)) !== "ok") return;
+        if ((await waitStep(2300, token)) !== "ok") return;
         const total = teamRef?.current?.count || 0;
         for (let s = 1; s < total; s++) {
           if (runIdRef.current !== myRunId || signalRef.current !== token) return;
           teamRef?.current?.stepTo?.(s);
-          if ((await waitStep(2500, token)) !== "ok") return;
+          if ((await waitStep(3200, token)) !== "ok") return;
         }
-        await waitStep(1400, token);
+        await waitStep(1800, token);
       },
       // 8: FAQ'S (Show the floating FAQ asteroid field clearly before final landing at Venue)
       async (token) => {
-        if ((await glideTo(8, 1650, token)) !== "ok") return;
-        await waitStep(4400, token);
+        if ((await glideTo(8, 2300, token)) !== "ok") return;
+        await waitStep(5800, token);
       },
       // 9: Venue (Glide smoothly to final stop: VENUE? fly-through -> rocket -> Earth zoom -> KRMU photo)
       async (token) => {
-        if ((await glideTo(9, 1650, token)) !== "ok") return;
+        if ((await glideTo(9, 2500, token)) !== "ok") return;
         setPhaseMode("done");
-        await waitStep(12000, token, true);
+        await waitStep(14500, token, true);
       },
     ];
 
@@ -350,20 +348,20 @@ export default function SiteWalkthrough({
     if (runIdRef.current === myRunId) {
       stopWalkthrough();
     }
-  }, [faqRef, galleryRef, jumpToPage, onThemesExit, onWalkthroughStart, prizeRef, stopWalkthrough, teamRef, timelineRef]);
+  }, [faqRef, galleryRef, jumpToPage, prizeRef, stopWalkthrough, teamRef, themeRef, timelineRef]);
 
   if (!enabled) return null;
 
   const statusText =
-    externalPause
-      ? "WAIT // SELECTION CRITERIA"
+    phaseMode === "themes-wait"
+      ? "THEMES // CLOSE NOTICE ×"
       : phaseMode === "gallery-wait"
-      ? "GALLERY"
-      : phaseMode === "prizes-wait"
-        ? "PRIZES"
-        : phaseMode === "done"
-          ? "VENUE"
-          : `${paused ? "PAUSED" : "WALKTHROUGH"} // ${stepLabel.toUpperCase()} (${stepIdx + 1}/${PAGES.length})`;
+        ? "GALLERY"
+        : phaseMode === "prizes-wait"
+          ? "PRIZES"
+          : phaseMode === "done"
+            ? "VENUE"
+            : `${paused ? "PAUSED" : "WALKTHROUGH"} // ${stepLabel.toUpperCase()} (${stepIdx + 1}/${PAGES.length})`;
 
   return (
     <>
@@ -409,12 +407,12 @@ export default function SiteWalkthrough({
       {running && (
         <>
           <div
-            className={`wt-bar wt-bar--left ${paused || phaseMode === "gallery-wait" || phaseMode === "prizes-wait" ? "is-interactive" : ""}`}
+            className={`wt-bar wt-bar--left ${paused || phaseMode === "themes-wait" || phaseMode === "gallery-wait" || phaseMode === "prizes-wait" ? "is-interactive" : ""}`}
             role="region"
             aria-label="Walkthrough playback controls"
           >
             <span
-              className={`wt-dot ${paused || phaseMode === "gallery-wait" || phaseMode === "prizes-wait" ? "is-paused" : ""}`}
+              className={`wt-dot ${paused || phaseMode === "themes-wait" || phaseMode === "gallery-wait" || phaseMode === "prizes-wait" ? "is-paused" : ""}`}
               aria-hidden="true"
             />
             <span className="wt-status">{statusText}</span>

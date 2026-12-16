@@ -337,12 +337,168 @@
   border-color: #6ee7b7;
 }
 
-.ps-locked-note {
+.ps-criteria-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.ps-criteria-btn:hover {
+  transform: translateY(-1px);
+  background: #ffffff;
+  color: #050507;
+  border-color: #ffffff;
+}
+
+.ps3d-bottom-actions {
+  position: fixed;
+  left: 22px;
+  right: 22px;
+  bottom: 20px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.ps3d-criteria-btn,
+.ps3d-bottom-actions .ps3d-replay {
+  position: static;
+  pointer-events: auto;
+}
+
+.ps3d-criteria-btn {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #e4e4e7;
+  background: rgba(10, 10, 14, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.ps3d-criteria-btn:hover {
+  color: #050507;
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+/* Centered Selection Criteria notice popup on landing on Themes */
+.themes-toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 60;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  width: min(390px, calc(100vw - 40px));
+  padding: 24px 26px 20px;
+  background: rgba(9, 9, 12, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    0 22px 64px rgba(0, 0, 0, 0.88),
+    0 0 36px rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: themesToastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes themesToastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.93);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.themes-toast-kicker {
   margin: 0;
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.68rem;
-  line-height: 1.5;
-  color: #8c8c96;
+  letter-spacing: 0.22em;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.themes-toast-msg {
+  margin: 0;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(0.95rem, 1.5vw, 1.08rem);
+  font-weight: 500;
+  line-height: 1.4;
+  color: #ffffff;
+}
+
+.themes-toast-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 10px 16px;
+  background: #ffffff;
+  color: #050507;
+  font-weight: 700;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.themes-toast-link:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.themes-toast-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #e4e4e7;
+  font-size: 1.15rem;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.themes-toast-close:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #050507;
 }
 
 @media (max-width: 900px) {
@@ -381,9 +537,25 @@
     padding: 0 38px;
   }
 
-  .ps3d-replay {
+  .ps3d-bottom-actions {
+    left: 40px;
     right: 40px;
     bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .themes-toast {
+    width: min(340px, calc(100vw - 36px));
+    padding: 20px 18px 16px;
+    gap: 10px;
+  }
+
+  .themes-toast-msg {
+    font-size: 0.9rem;
+  }
+
+  .themes-toast-link {
+    font-size: 0.7rem;
+    padding: 9px 12px;
   }
 }
 
@@ -454,9 +626,9 @@
     gap: 7px;
   }
 
-  .ps-locked-note {
-    font-size: 0.56rem;
-    line-height: 1.25;
+  .ps-criteria-btn {
+    padding: 6px 12px;
+    font-size: 0.62rem;
   }
 
   .ps3d-stage {
@@ -468,10 +640,20 @@
     font-size: 9px;
   }
 
-  .ps3d-replay {
+  .ps3d-bottom-actions {
+    left: 40px;
     right: 40px;
     bottom: 8px;
+  }
+
+  .ps3d-criteria-btn,
+  .ps3d-bottom-actions .ps3d-replay {
     padding: 5px 12px;
     font-size: 9.5px;
+  }
+
+  .themes-toast {
+    padding: 14px 16px 12px;
+    gap: 8px;
   }
 }

@@ -91,10 +91,10 @@ export default function IntroCountdown({ onDone }) {
     let rafId = 0;
     let exitTimer = 0;
     let doneTimer = 0;
-    const holdZeroMs = 0;
+    const holdZeroMs = 360;
     const countDuration = targetDays > 0 ? Math.min(2400, Math.max(1300, targetDays * 30)) : 0;
 
-    let warmupFrames = 0;
+    let warmupFrames = 5;
     let lastNow = performance.now();
     let elapsed = 0;
     let lastShown = 0;
