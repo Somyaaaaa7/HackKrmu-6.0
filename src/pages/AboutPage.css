@@ -13,7 +13,7 @@
 
 .about-container {
   width: 100%;
-  max-width: 1120px;
+  max-width: min(1220px, 88vw);
   margin: auto;
   display: flex;
   flex-direction: column;

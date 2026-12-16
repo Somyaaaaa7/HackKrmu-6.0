@@ -681,7 +681,7 @@ export function PixelHeading({ text, compactLines = null, showCat = false, class
 
   const headingStyle = !showCat
     ? {
-      width: `min(88vw, calc(clamp(36px, 5.6vw, 62px) * ${(totalWidth / Math.max(totalHeight, 1)).toFixed(4)}))`,
+      width: `min(88vw, calc(clamp(38px, 5.8vw, 76px) * ${(totalWidth / Math.max(totalHeight, 1)).toFixed(4)}))`,
     }
     : undefined;
 

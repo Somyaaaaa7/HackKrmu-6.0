@@ -52,18 +52,18 @@ function loadBitmap(url) {
       typeof createImageBitmap === "function"
         ? createImageBitmap(blob)
         : new Promise((resolve, reject) => {
-            const img = new Image();
-            const objUrl = URL.createObjectURL(blob);
-            img.onload = () => {
-              URL.revokeObjectURL(objUrl);
-              resolve(img);
-            };
-            img.onerror = (err) => {
-              URL.revokeObjectURL(objUrl);
-              reject(err);
-            };
-            img.src = objUrl;
-          })
+          const img = new Image();
+          const objUrl = URL.createObjectURL(blob);
+          img.onload = () => {
+            URL.revokeObjectURL(objUrl);
+            resolve(img);
+          };
+          img.onerror = (err) => {
+            URL.revokeObjectURL(objUrl);
+            reject(err);
+          };
+          img.src = objUrl;
+        })
     );
 }
 
@@ -78,7 +78,7 @@ function ensureCampusPhoto() {
         bmp.close();
       }
     })
-    .catch(() => {})
+    .catch(() => { })
     .finally(() => {
       campusLoading = false;
     });

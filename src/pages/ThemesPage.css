@@ -165,7 +165,7 @@
 
 .themes-container {
   width: 100%;
-  max-width: 1080px;
+  max-width: min(1160px, 88vw);
   margin: auto;
   display: flex;
   flex-direction: column;
