@@ -9,9 +9,9 @@ KRMU/
 src/assets/gallery/BIN/
 
 # Root scratch / duplicate source files (active assets live in src/assets/)
-changes.txt
-favicon.ico
-SPONSORSHIP BROCHURE HACK KRMU 6.0 2.pdf
+/changes.txt
+/favicon.ico
+/SPONSORSHIP BROCHURE HACK KRMU 6.0 2.pdf
 
 # Editor & OS files
 .vscode/*
